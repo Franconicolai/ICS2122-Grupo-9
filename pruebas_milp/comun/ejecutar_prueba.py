@@ -1,0 +1,129 @@
+"""Orquesta una prueba completa (heurística -> interchanges -> MILP) para 2 o 3 días.
+
+Las carpetas ``2_dias`` y ``3_dias`` tienen un ``ejecutar.py`` que llama a ``correr(D)`` de este módulo.
+Todos los procesos hijos reciben ``RAW``, ``DIAS_PRUEBA`` y ``H_PRUEBA`` apuntando a la instancia elegida, de modo
+que la heurística y el MILP vean exactamente los mismos datos, frecuencias, mantenimiento y borde.
+
+Ejemplos, desde la raíz del repositorio:
+    python pruebas_milp/2_dias/ejecutar.py
+    python pruebas_milp/3_dias/ejecutar.py --estimar
+    python pruebas_milp/2_dias/ejecutar.py --modelo sin_transbordos --tiempo-milp 3600
+"""
+import argparse
+import json
+import os
+import subprocess
+import sys
+
+COMUN = os.path.dirname(os.path.abspath(__file__))
+PRUEBAS = os.path.dirname(COMUN)
+
+
+def _ejecutar(comando, env, descripcion):
+    print(f'\n>>> {descripcion}\n$ ' + ' '.join(f'"{c}"' if ' ' in c else c for c in comando), flush=True)
+    subprocess.run(comando, check=True, cwd=COMUN, env=env)
+
+
+def correr(dias_default, argv=None):
+    ap = argparse.ArgumentParser(description=f'Prueba de horizonte reducido (por defecto {dias_default} días).')
+    ap.add_argument('--dias', type=int, default=dias_default, choices=(2, 3))
+    ap.add_argument('--dt', default='2', help='horas por bloque de la heurística; por defecto 2')
+    ap.add_argument('--tlim-heuristica', type=float, default=1800, help='segundos del paso 1 (por defecto 1800)')
+    ap.add_argument('--tlim-op', type=float, default=420, help='segundos por operador (por defecto 420)')
+    ap.add_argument('--tiempo-milp', type=float, default=7200, help='segundos del MILP sin transbordos (7200)')
+    ap.add_argument('--tiempo-exacto', type=float, default=43200, help='segundos del MILP exacto (43200 = 12 h)')
+    ap.add_argument('--norel', type=float, default=1800, help='segundos de NoRel antes de la raíz (1800)')
+    ap.add_argument('--modelo', choices=('ambos', 'sin_transbordos', 'exacto'), default='ambos')
+    ap.add_argument('--solo-heuristica', action='store_true')
+    ap.add_argument('--solo-milp', action='store_true')
+    ap.add_argument('--estimar', action='store_true', help='solo imprime el tamaño del MILP exacto, sin resolverlo')
+    ap.add_argument('--solo-verificar', action='store_true', help='arma el MILP sin transbordos y verifica el start')
+    args = ap.parse_args(argv)
+
+    D = args.dias
+    H = 24 * D
+    carpeta = os.path.join(PRUEBAS, f'{D}_dias')
+    raw = os.path.join(carpeta, 'data', 'raw')
+    resultados = os.path.join(carpeta, 'resultados')
+    os.makedirs(resultados, exist_ok=True)
+    cfg_path = os.path.join(raw, 'config_prueba.json')
+    if not os.path.exists(cfg_path):
+        raise SystemExit(f'Faltan datos en {raw}. Ejecute antes: python pruebas_milp/comun/generar_datos_prueba.py')
+    with open(cfg_path, encoding='utf-8') as fh:
+        cfg = json.load(fh)
+    s_max = str(cfg['s_max_seguro'])
+
+    env = os.environ.copy()
+    env.update({
+        'RAW': raw,
+        'DIAS_PRUEBA': str(D),
+        'H_PRUEBA': str(H),
+        'SOLVER': env.get('SOLVER', 'gurobi'),
+        'DT': str(args.dt),
+        'TLIM': str(args.tlim_heuristica),
+        'TLIM_OP': str(args.tlim_op),
+        'GAP': env.get('GAP', '0.001'),
+        'BORDE': 'flexible',
+        'PYTHONIOENCODING': 'utf-8',
+    })
+    py = sys.executable
+    basica = os.path.join(resultados, f'heuristica_dt{args.dt}')
+    con_interchange = basica + '_interchange'
+
+    if not args.solo_milp:
+        if not os.path.exists(os.path.join(basica, 'indicadores_kpi.json')):
+            _ejecutar([py, os.path.join(COMUN, 'correr_heuristica.py'),
+                       '--salida', basica, '--dt', str(args.dt),
+                       '--tlim', str(args.tlim_heuristica), '--tlim-op', str(args.tlim_op),
+                       '--solver', 'gurobi',
+                       '--descripcion', f'Instancia de {D} días ({H} h), heurística de tres pasos'],
+                      env, f'[1/3] Heurística de {D} días')
+        else:
+            print(f'\n[1/3] Heurística ya existe, se reutiliza: {basica}')
+        if not os.path.exists(os.path.join(con_interchange, 'indicadores_kpi.json')):
+            _ejecutar([py, os.path.join(COMUN, 'reasignar_operadores.py'),
+                       '--corrida', basica, '--salida', con_interchange,
+                       '--borde', 'flexible', '--iteraciones', '5'],
+                      env, f'[2/3] Interchanges sobre los vuelos de {D} días')
+        else:
+            print(f'\n[2/3] Interchanges ya existen, se reutilizan: {con_interchange}')
+
+    start = con_interchange if os.path.exists(os.path.join(con_interchange, 'indicadores_kpi.json')) else basica
+    if args.solo_heuristica:
+        print(f'\nListo. Resultados de la heurística en {resultados}')
+        return
+    if not os.path.exists(os.path.join(start, 'indicadores_kpi.json')):
+        raise SystemExit(f'No hay una corrida válida para usar como start: {start}. Ejecute primero la heurística.')
+
+    if args.modelo in ('ambos', 'sin_transbordos') and not args.estimar:
+        cmd = [py, os.path.join(COMUN, 'warm_start_milp.py'),
+               '--corrida', start,
+               '--salida', os.path.join(resultados, 'milp_sin_transbordos'),
+               '--tiempo', str(args.tiempo_milp),
+               '--smax', s_max, '--gap', '0.01', '--mipfocus', '1',
+               '--norel', str(args.norel)]
+        if args.solo_verificar:
+            cmd.append('--solo-verificar')
+        _ejecutar(cmd, env, f'[3/3] MILP integrado sin transbordos internos ({D} días)')
+
+    if args.modelo in ('ambos', 'exacto'):
+        cmd = [py, os.path.join(COMUN, 'milp_continuo_transbordos.py'),
+               '--corrida', start,
+               '--salida', os.path.join(resultados, 'milp_exacto'),
+               '--libres', 'todos', '--smax', s_max, '--exacto', '--forzar',
+               '--borde', 'flexible',
+               '--tiempo', str(args.tiempo_exacto),
+               '--norel', str(args.norel), '--gap', '0.01', '--mipfocus', '1']
+        if args.estimar:
+            cmd.append('--estimar')
+        _ejecutar(cmd, env, f'[3/3] MILP exacto con transbordos e interchanges ({D} días)')
+
+    print(f'\nListo. Resultados en {resultados}')
+
+
+def main():
+    correr(3)
+
+
+if __name__ == '__main__':
+    main()
