@@ -1,4 +1,4 @@
-"""Orquesta una prueba completa (heurística -> interchanges -> MILP) para 2 o 3 días.
+"""Orquesta una prueba completa (heurística -> interchanges -> LNS -> MILP) para 2 o 3 días.
 
 Las carpetas ``2_dias`` y ``3_dias`` tienen un ``ejecutar.py`` que llama a ``correr(D)`` de este módulo.
 Todos los procesos hijos reciben ``RAW``, ``DIAS_PRUEBA`` y ``H_PRUEBA`` apuntando a la instancia elegida, de modo
@@ -8,6 +8,10 @@ Ejemplos, desde la raíz del repositorio:
     python pruebas_milp/2_dias/ejecutar.py
     python pruebas_milp/3_dias/ejecutar.py --estimar
     python pruebas_milp/2_dias/ejecutar.py --modelo sin_transbordos --tiempo-milp 3600
+    python pruebas_milp/2_dias/ejecutar.py --solo-milp --modelo lns          # sólo el LNS, desde la heurística
+
+El LNS (busqueda_por_avion.py) y el MILP exacto parten de la misma solución inicial y resuelven el mismo modelo
+(tiempo continuo, filiales exactas, borde flexible, mismo s_max): el LNS lo hace por vecindarios, el MILP de una vez.
 """
 import argparse
 import json
@@ -33,7 +37,17 @@ def correr(dias_default, argv=None):
     ap.add_argument('--tiempo-milp', type=float, default=7200, help='segundos del MILP sin transbordos (7200)')
     ap.add_argument('--tiempo-exacto', type=float, default=43200, help='segundos del MILP exacto (43200 = 12 h)')
     ap.add_argument('--norel', type=float, default=1800, help='segundos de NoRel antes de la raíz (1800)')
-    ap.add_argument('--modelo', choices=('ambos', 'sin_transbordos', 'exacto'), default='ambos')
+    ap.add_argument('--modelo', choices=('ambos', 'sin_transbordos', 'exacto', 'lns'), default='ambos',
+                    help='ambos (por defecto): LNS, MILP sin transbordos y MILP exacto; o sólo uno de ellos')
+    ap.add_argument('--sin-lns', action='store_true', help='con --modelo ambos, omite el LNS')
+    ap.add_argument('--vecindario-lns', default='ventana,avion,par', help='niveles de vecindario del LNS')
+    ap.add_argument('--ventana-h', type=float, default=12, help='LNS: horas de cada ventana (12)')
+    ap.add_argument('--ventana-paso', type=float, default=6, help='LNS: paso entre ventanas en horas (6)')
+    ap.add_argument('--tiempo-lns', type=float, default=240, help='LNS: segundos de Gurobi por vecindario (240)')
+    ap.add_argument('--norel-lns', type=float, default=60, help='LNS: segundos de NoRel por vecindario (60)')
+    ap.add_argument('--horas-lns', type=float, default=None,
+                    help='LNS: horas máximas de búsqueda; por defecto las mismas del MILP exacto (--tiempo-exacto)')
+    ap.add_argument('--vueltas-lns', type=int, default=50, help='LNS: vueltas máximas sobre los vecindarios (50)')
     ap.add_argument('--solo-heuristica', action='store_true')
     ap.add_argument('--solo-milp', action='store_true')
     ap.add_argument('--estimar', action='store_true', help='solo imprime el tamaño del MILP exacto, sin resolverlo')
@@ -77,16 +91,16 @@ def correr(dias_default, argv=None):
                        '--tlim', str(args.tlim_heuristica), '--tlim-op', str(args.tlim_op),
                        '--solver', 'gurobi',
                        '--descripcion', f'Instancia de {D} días ({H} h), heurística de tres pasos'],
-                      env, f'[1/3] Heurística de {D} días')
+                      env, f'[1/5] Heurística de {D} días')
         else:
-            print(f'\n[1/3] Heurística ya existe, se reutiliza: {basica}')
+            print(f'\n[1/5] Heurística ya existe, se reutiliza: {basica}')
         if not os.path.exists(os.path.join(con_interchange, 'indicadores_kpi.json')):
             _ejecutar([py, os.path.join(COMUN, 'reasignar_operadores.py'),
                        '--corrida', basica, '--salida', con_interchange,
                        '--borde', 'flexible', '--iteraciones', '5'],
-                      env, f'[2/3] Interchanges sobre los vuelos de {D} días')
+                      env, f'[2/5] Interchanges sobre los vuelos de {D} días')
         else:
-            print(f'\n[2/3] Interchanges ya existen, se reutilizan: {con_interchange}')
+            print(f'\n[2/5] Interchanges ya existen, se reutilizan: {con_interchange}')
 
     start = con_interchange if os.path.exists(os.path.join(con_interchange, 'indicadores_kpi.json')) else basica
     if args.solo_heuristica:
@@ -94,6 +108,19 @@ def correr(dias_default, argv=None):
         return
     if not os.path.exists(os.path.join(start, 'indicadores_kpi.json')):
         raise SystemExit(f'No hay una corrida válida para usar como start: {start}. Ejecute primero la heurística.')
+
+    if (args.modelo == 'lns' or (args.modelo == 'ambos' and not args.sin_lns)) and not args.estimar:
+        horas = args.horas_lns if args.horas_lns is not None else args.tiempo_exacto / 3600
+        _ejecutar([py, os.path.join(COMUN, 'busqueda_por_avion.py'),
+                   '--corrida', start,
+                   '--salida', os.path.join(resultados, 'lns'),
+                   '--modelo', 'continuo', '--exacto', '--borde', 'flexible', '--smax', s_max,
+                   '--vecindario', args.vecindario_lns,
+                   '--ventana-h', str(args.ventana_h), '--ventana-paso', str(args.ventana_paso),
+                   '--ventana-rango', f'0-{H:g}',
+                   '--tiempo', str(args.tiempo_lns), '--norel', str(args.norel_lns),
+                   '--vueltas', str(args.vueltas_lns), '--horas', f'{horas:g}'],
+                  env, f'[3/5] LNS (búsqueda por vecindarios) desde la solución inicial ({D} días)')
 
     if args.modelo in ('ambos', 'sin_transbordos') and not args.estimar:
         cmd = [py, os.path.join(COMUN, 'warm_start_milp.py'),
@@ -104,7 +131,7 @@ def correr(dias_default, argv=None):
                '--norel', str(args.norel)]
         if args.solo_verificar:
             cmd.append('--solo-verificar')
-        _ejecutar(cmd, env, f'[3/3] MILP integrado sin transbordos internos ({D} días)')
+        _ejecutar(cmd, env, f'[4/5] MILP integrado sin transbordos internos ({D} días)')
 
     if args.modelo in ('ambos', 'exacto'):
         cmd = [py, os.path.join(COMUN, 'milp_continuo_transbordos.py'),
@@ -116,7 +143,7 @@ def correr(dias_default, argv=None):
                '--norel', str(args.norel), '--gap', '0.01', '--mipfocus', '1']
         if args.estimar:
             cmd.append('--estimar')
-        _ejecutar(cmd, env, f'[3/3] MILP exacto con transbordos e interchanges ({D} días)')
+        _ejecutar(cmd, env, f'[5/5] MILP exacto con transbordos e interchanges ({D} días)')
 
     print(f'\nListo. Resultados en {resultados}')
 

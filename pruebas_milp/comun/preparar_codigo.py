@@ -69,6 +69,7 @@ ADAPTACIONES = [
 # Copias textuales sin cambios (se mantienen aquí para que la carpeta sea reproducible).
 COPIAS = [
     'correr_heuristica.py',
+    'busqueda_por_avion.py',          # LNS, para compararlo con el MILP exacto en el mismo horizonte
     'warm_start_milp.py',
     'milp_continuo_transbordos.py',
     'reasignar_operadores.py',

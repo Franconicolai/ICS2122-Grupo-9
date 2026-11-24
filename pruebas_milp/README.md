@@ -19,7 +19,10 @@ La de **2 días está lista para ejecutar de inmediato**; la de 3 días también
    `H=168` y `DIAS=range(1,8)` pasan a leerse de `H_PRUEBA` y `DIAS_PRUEBA`; el `168.0` del cierre cíclico del
    submodelo de carga también usa esa variable. El resto es copia textual.
 3. `comun/ejecutar_prueba.py` (llamado por `2_dias/ejecutar.py` y `3_dias/ejecutar.py`) fija `RAW`, `DIAS_PRUEBA`,
-   `H_PRUEBA`, `BORDE=flexible` y encadena: heurística → interchanges → MILP sin transbordos → MILP exacto.
+   `H_PRUEBA`, `BORDE=flexible` y encadena: heurística → interchanges → **LNS** → MILP sin transbordos → MILP exacto.
+4. `busqueda_por_avion.py` (el LNS) se copió a `comun/` sin cambios. Corre con el mismo modelo que el MILP exacto
+   (`--modelo continuo --exacto --borde flexible`, mismo `s_max_seguro`) y parte de la misma solución inicial, así que
+   la diferencia de margen entre `lns/` y `milp_exacto/` se debe sólo a resolver por vecindarios o de una vez.
 
 ## Cómo correr
 
@@ -35,6 +38,12 @@ py pruebas_milp/2_dias/ejecutar.py --solo-heuristica
 
 # estimar tamaño del MILP exacto de 3 días (requiere Gurobi y una heurística previa)
 py pruebas_milp/3_dias/ejecutar.py --estimar
+
+# correr sólo el LNS (vecindarios ventana, avión y par), desde la heurística ya guardada
+py pruebas_milp/2_dias/ejecutar.py --solo-milp --modelo lns
+
+# todo menos el LNS
+py pruebas_milp/2_dias/ejecutar.py --sin-lns
 
 # correr sólo el MILP exacto, con 6 h de límite
 py pruebas_milp/3_dias/ejecutar.py --solo-milp --modelo exacto --tiempo-exacto 21600
