@@ -1,0 +1,132 @@
+
+Gurobi 13.0.3 (win64) logging started Wed Nov 25 13:05:45 2026
+
+Set parameter LogFile to value "C:\Users\sarak\Capstone\ICS2122-Grupo-9\pruebas_milp\1_dias\resultados\lns\logs\gurobi_AC-05+AC-12.log"
+Set parameter SoftMemLimit to value 20
+Gurobi Optimizer version 13.0.3 build v13.0.3rc0 (win64 - Windows 11+.0 (26200.2))
+
+CPU model: Intel(R) Core(TM) Ultra 9 285H, instruction set [SSE2|AVX|AVX2]
+Thread count: 16 physical cores, 16 logical processors, using up to 16 threads
+
+Non-default parameters:
+TimeLimit  240
+SoftMemLimit  20
+FeasibilityTol  1e-05
+MIPFocus  1
+NodefileStart  0.5
+NoRelHeurTime  60
+LogToConsole  0
+
+Optimize a model with 125064 rows, 149444 columns and 1479036 nonzeros (Max)
+Model fingerprint: 0x9bcb2edd
+Model has 44510 linear objective coefficients
+Variable types: 83365 continuous, 66079 integer (66079 binary)
+Coefficient statistics:
+  Matrix range     [3e-01, 5e+01]
+  Objective range  [4e+01, 4e+04]
+  Bounds range     [8e-02, 6e+02]
+  RHS range        [1e+00, 5e+01]
+
+Loaded user MIP start with objective 879369
+
+Presolve removed 54666 rows and 80842 columns (presolve time = 12s)...
+Presolve removed 73147 rows and 96450 columns (presolve time = 15s)...
+Presolve removed 75416 rows and 97123 columns
+Presolve time: 19.69s
+Presolved: 49648 rows, 52321 columns, 549938 nonzeros
+Variable types: 33399 continuous, 18922 integer (18900 binary)
+Starting NoRel heuristic
+Elapsed time for NoRel heuristic: 11s (best bound 1.86821e+06)
+Elapsed time for NoRel heuristic: 25s (best bound 1.86821e+06)
+Elapsed time for NoRel heuristic: 35s (best bound 1.7378e+06)
+Elapsed time for NoRel heuristic: 46s (best bound 1.65805e+06)
+Elapsed time for NoRel heuristic: 51s (best bound 1.65805e+06)
+Elapsed time for NoRel heuristic: 56s (best bound 1.65805e+06)
+Elapsed time for NoRel heuristic: 63s (best bound 1.65805e+06)
+NoRel heuristic complete
+Deterministic concurrent LP optimizer: primal simplex, dual simplex, and barrier
+Showing barrier log only...
+
+Root barrier log...
+
+Ordering time: 10.42s
+Elapsed ordering time = 11s
+Elapsed ordering time = 15s
+Elapsed ordering time = 20s
+Elapsed ordering time = 27s
+Elapsed ordering time = 30s
+Elapsed ordering time = 35s
+Elapsed ordering time = 40s
+Elapsed ordering time = 45s
+Elapsed ordering time = 50s
+Elapsed ordering time = 54s
+Elapsed ordering time = 55s
+Elapsed ordering time = 60s
+Ordering time: 62.69s
+Elapsed ordering time = 63s
+Elapsed ordering time = 65s
+Elapsed ordering time = 69s
+Elapsed ordering time = 70s
+Elapsed ordering time = 73s
+Elapsed ordering time = 75s
+Elapsed ordering time = 78s
+Elapsed ordering time = 80s
+Ordering time: 83.97s
+
+Barrier statistics:
+ Dense cols : 275
+ AA' NZ     : 4.379e+06
+ Factor NZ  : 2.192e+08 (roughly 1.8 GB of memory)
+ Factor Ops : 2.241e+12 (roughly 10 seconds per iteration)
+ Threads    : 14
+
+                  Objective                Residual
+Iter       Primal          Dual         Primal    Dual     Compl     Time
+   0  -1.31481797e+08  6.19862292e+09  4.13e+03 8.81e+03  2.95e+05   172s
+   1  -8.49848404e+07  4.73154991e+09  2.70e+03 4.22e+03  1.52e+05   172s
+   2  -5.86943442e+07  3.73939456e+09  1.88e+03 2.94e+03  9.59e+04   172s
+   3  -4.08365152e+07  2.47699951e+09  1.32e+03 1.54e+03  5.69e+04   172s
+   4  -2.58152467e+07  1.24336216e+09  8.11e+02 5.23e+02  2.86e+04   172s
+   5  -1.35902009e+07  6.35146895e+08  4.00e+02 1.78e+02  1.29e+04   172s
+   6  -6.58773324e+06  4.46220188e+08  1.81e+02 1.01e+02  6.36e+03   172s
+   7  -3.88179640e+06  2.87280669e+08  9.23e+01 4.50e+01  3.30e+03   172s
+   8  -3.58354236e+06  2.12454990e+08  8.46e+01 2.38e+01  2.62e+03   172s
+   9  -3.11067673e+06  1.55976722e+08  7.26e+01 8.37e+00  2.01e+03   172s
+  10  -2.15091812e+06  1.00137399e+08  5.23e+01 2.62e-10  1.30e+03   172s
+  11  -1.19822658e+06  8.20155093e+07  3.31e+01 2.49e-10  9.27e+02   172s
+  12  -7.38384839e+05  6.70234609e+07  2.42e+01 1.59e-10  7.18e+02   173s
+  13  -3.23476869e+05  4.72143573e+07  1.57e+01 1.75e-10  4.84e+02   173s
+  14  -1.10948310e+05  3.44001399e+07  1.21e+01 1.75e-10  3.64e+02   173s
+  15   7.92520228e+04  3.28318003e+07  9.49e+00 1.36e-10  3.24e+02   173s
+  16   2.30881683e+05  2.47248123e+07  7.34e+00 1.69e-10  2.45e+02   174s
+  17   3.07908024e+05  2.07084785e+07  6.22e+00 1.34e-10  2.02e+02   174s
+  18   3.99222071e+05  1.75427596e+07  5.01e+00 1.45e-10  1.65e+02   174s
+  19   4.43550201e+05  1.38008045e+07  4.45e+00 2.24e-10  1.30e+02   175s
+  20   5.81108079e+05  1.17029489e+07  2.96e+00 1.48e-10  9.93e+01   175s
+  21   6.95313111e+05  8.72880823e+06  1.89e+00 1.25e-10  6.71e+01   176s
+  22   7.70290034e+05  6.28427987e+06  1.29e+00 9.92e-11  4.41e+01   176s
+  23   8.28196218e+05  4.98316767e+06  9.13e-01 9.03e-11  3.18e+01   177s
+  24   8.70863606e+05  4.31953709e+06  6.98e-01 7.20e-11  2.56e+01   178s
+  25   8.70747780e+05  4.32417730e+06  6.98e-01 5.55e+03  2.56e+01   189s
+  26   9.24890682e+05  3.76161372e+06  4.72e-01 4.05e+03  2.05e+01   210s
+  27   9.85033400e+05  3.10002533e+06  3.35e-01 2.91e+03  1.51e+01   230s
+
+Barrier performed 27 iterations in 242.34 seconds (90.03 work units)
+Time limit reached
+
+
+
+Root relaxation: time limit, 85038 iterations, 159.41 seconds (76.71 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0          -    0      879368.909 1658050.94  88.6%     -  242s
+
+Explored 1 nodes (85038 simplex iterations) in 242.62 seconds (110.74 work units)
+Thread count was 16 (of 16 available processors)
+
+Solution count 2: 879369 879369 
+
+Time limit reached
+Best objective 8.793689090000e+05, best bound 1.658050938850e+06, gap 88.5501%
