@@ -18,9 +18,14 @@ Decisiones de modelado (idénticas para la heurística y para el MILP, porque am
 4. ``week_start`` pasa a ser el primer día de la ventana (2026-03-04) y los horarios de mantenimiento se
    expresan relativos a ese instante.
 
-No modifica ningún archivo existente. Uso:
-    python pruebas_milp/comun/generar_datos_prueba.py
+Las frecuencias que no caben en el horizonte se revisan después con ``verificar_frecuencias.py``. OJO: regenerar
+una instancia deshace sus ajustes manuales (2 y 1 días tienen frecuencias quitadas a mano; ver su INSTANCIA.md).
+
+Uso:
+    python pruebas_milp/comun/generar_datos_prueba.py        # 2 y 3 días
+    python pruebas_milp/comun/generar_datos_prueba.py 1      # solo la de 1 día
 """
+import argparse
 import csv
 import json
 import math
@@ -38,6 +43,7 @@ TECNICOS = {'PTY', 'SID'}
 TAT = {'default': 70 / 60, 'technical_stop': 50 / 60}
 MAX_BLOQUE_H = 9.0
 CONFIG = {
+    1: {'dias': [3], 'nombres': ['wed'], 'inicio': '2026-03-04'},
     2: {'dias': [3, 4], 'nombres': ['wed', 'thu'], 'inicio': '2026-03-04'},
     3: {'dias': [3, 4, 5], 'nombres': ['wed', 'thu', 'fri'], 'inicio': '2026-03-04'},
 }
@@ -194,8 +200,11 @@ def generar(D, cfg):
 
 
 def main():
-    for D, cfg in sorted(CONFIG.items()):
-        generar(D, cfg)
+    ap = argparse.ArgumentParser(description='Genera las instancias de horizonte reducido.')
+    ap.add_argument('dias', type=int, nargs='*', default=[2, 3], choices=sorted(CONFIG),
+                    help='instancias a generar (por defecto 2 y 3)')
+    for D in ap.parse_args().dias:
+        generar(D, CONFIG[D])
 
 
 if __name__ == '__main__':

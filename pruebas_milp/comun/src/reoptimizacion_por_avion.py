@@ -34,6 +34,11 @@ TLIM_CARGA = float(os.environ.get('TLIM_CARGA', 300))
 # día), así que no puede superar esa demanda; con payload en vez de demanda, la relajación lineal paga una fracción de
 # avión proporcional a la carga aunque la demanda sea mucho menor que un avión (la mediana es 20,6 t; el payload, 52 t)
 ENLACE_FUERTE = os.environ.get('ENLACE_FUERTE', '1') == '1'
+# Faltante de frecuencia: si los aviones de un operador no alcanzan a cubrir las frecuencias que les deja el paso 1
+# (pasa en horizontes cortos, donde el paso 1 no ve el horario exacto de cada mantenimiento), el faltante queda con
+# esta penalización por vuelo y lo cubren los operadores que se reoptimizan después. Supera cualquier ganancia de un
+# vuelo, así que no cambia la solución cuando el operador sí puede cubrirlas.
+PENAL_FRECUENCIA = 1e7
 
 
 def resolver_mip(lb, ub, obj, integ, rows, tlim, gap=0.01, log=False, start=None):
@@ -114,7 +119,8 @@ def main(pkl):
     orden = sorted(info['ops'], key=lambda o: info['N_op'][o])
     if os.environ.get('SOLO'): orden = os.environ['SOLO'].split(',')     # operadores chicos primero
     resumen = []
-    for op in orden:
+    pendientes = list(orden)   # si un operador deja frecuencias sin cubrir, se reoptimiza otra vez a los demás
+    for op in pendientes:
         K = list(fl[fl.operator == op].aircraft_id)
         otros = [o for o in info['ops'] if o != op]
         # residuales de demanda y frecuencia
@@ -201,7 +207,10 @@ def main(pkl):
             rows.append(({j: 1 for j in js}, -np.inf, max(dem_res[q], 0.0)))
         for od, f in freq_res.items():
             if f > 0 and os.environ.get('SIN_FREQ') != '1':
-                rows.append(({j: 1 for j in por_od.get(od, [])}, f, np.inf))
+                var(('falta', od), 0, f, -PENAL_FRECUENCIA, 0)
+                fila = {j: 1 for j in por_od.get(od, [])}
+                fila[idx[('falta', od)]] = 1
+                rows.append((fila, f, np.inf))
         # punto de partida parcial: vuelos (z), esperas (g) y uso (u) de cada avión; Gurobi completa la carga
         start = None
         if vb_start:
@@ -230,6 +239,12 @@ def main(pkl):
         if r['sol'] is None:
             print('Sin solución factible para', op); return
         x = r['sol']
+        faltan_f = {key[1]: x[j] for key, j in idx.items() if key[0] == 'falta' and x[j] > 0.5}
+        if faltan_f:
+            print(f'[!] {op} no alcanza a cubrir estas frecuencias; quedan para los operadores siguientes: '
+                  + ', '.join(f'{o}-{d} ({n:.0f})' for (o, d), n in faltan_f.items()), flush=True)
+            if len(pendientes) < 3 * len(orden):   # a lo más tres pasadas por operador
+                pendientes.extend(o for o in orden if o != op)
         vuelos[op] = defaultdict(float); carga[op] = defaultdict(float)
         for k in K:
             fs = sorted([(key[3], key[2]) for key, j in idx.items() if key[0] == 'z' and key[1] == k and x[j] > 0.5])

@@ -1,4 +1,10 @@
-"""Orquesta una prueba completa (heurística -> interchanges -> LNS -> MILP) para 2 o 3 días.
+"""Orquesta una prueba completa (heurística -> interchanges -> LNS -> MILP) para 1, 2 o 3 días.
+
+Por defecto corre el LNS y la COTA OPTIMISTA: la red espacio-tiempo optimista
+(modelo_integrado_espacio_tiempo.py --optimista), una relajación del problema en tiempo continuo cuya cota es una cota
+superior real del margen. Con ella, la pérdida de la heurística y del LNS queda acotada por un gap verdadero. El MILP
+exacto en tiempo continuo se quedó sin memoria en 32 GB en 1 y en 2 días, así que solo corre si se pide
+(--modelo exacto).
 
 Las carpetas ``2_dias`` y ``3_dias`` tienen un ``ejecutar.py`` que llama a ``correr(D)`` de este módulo.
 Todos los procesos hijos reciben ``RAW``, ``DIAS_PRUEBA`` y ``H_PRUEBA`` apuntando a la instancia elegida, de modo
@@ -30,15 +36,23 @@ def _ejecutar(comando, env, descripcion):
 
 def correr(dias_default, argv=None):
     ap = argparse.ArgumentParser(description=f'Prueba de horizonte reducido (por defecto {dias_default} días).')
-    ap.add_argument('--dias', type=int, default=dias_default, choices=(2, 3))
+    ap.add_argument('--dias', type=int, default=dias_default, choices=(1, 2, 3))
     ap.add_argument('--dt', default='2', help='horas por bloque de la heurística; por defecto 2')
     ap.add_argument('--tlim-heuristica', type=float, default=1800, help='segundos del paso 1 (por defecto 1800)')
     ap.add_argument('--tlim-op', type=float, default=420, help='segundos por operador (por defecto 420)')
     ap.add_argument('--tiempo-milp', type=float, default=7200, help='segundos del MILP sin transbordos (7200)')
     ap.add_argument('--tiempo-exacto', type=float, default=43200, help='segundos del MILP exacto (43200 = 12 h)')
     ap.add_argument('--norel', type=float, default=1800, help='segundos de NoRel antes de la raíz (1800)')
-    ap.add_argument('--modelo', choices=('ambos', 'sin_transbordos', 'exacto', 'lns'), default='ambos',
-                    help='ambos (por defecto): LNS y MILP exacto; o sólo uno de ellos (sin_transbordos sólo se corre si se pide)')
+    ap.add_argument('--modelo', choices=('ambos', 'sin_transbordos', 'exacto', 'lns', 'cota'), default='ambos',
+                    help='ambos (por defecto): LNS y cota optimista; o sólo uno de ellos. exacto (MILP exacto en '
+                         'tiempo continuo) y sin_transbordos sólo se corren si se piden')
+    ap.add_argument('--dt-cota', type=float, default=None,
+                    help='horas por bloque de la red optimista (cota superior); por defecto 0.25 en 1 día, 0.5 en 2 '
+                         'días y 1 en 3 días (~13-14 M de variables en 1 y 2 días)')
+    ap.add_argument('--tiempo-cota', type=float, default=None,
+                    help='segundos de Gurobi para la cota optimista; por defecto los de --tiempo-exacto')
+    ap.add_argument('--relajacion-cota', action='store_true',
+                    help='cota optimista con solo la relajación lineal (más rápida y más floja, pero igual válida)')
     ap.add_argument('--sin-lns', action='store_true', help='con --modelo ambos, omite el LNS')
     ap.add_argument('--vecindario-lns', default='ventana,avion,par', help='niveles de vecindario del LNS')
     ap.add_argument('--ventana-h', type=float, default=12, help='LNS: horas de cada ventana (12)')
@@ -56,6 +70,8 @@ def correr(dias_default, argv=None):
 
     D = args.dias
     H = 24 * D
+    if args.dt_cota is None:
+        args.dt_cota = {1: 0.25, 2: 0.5, 3: 1.0}[D]
     carpeta = os.path.join(PRUEBAS, f'{D}_dias')
     raw = os.path.join(carpeta, 'data', 'raw')
     resultados = os.path.join(carpeta, 'resultados')
@@ -106,7 +122,8 @@ def correr(dias_default, argv=None):
     if args.solo_heuristica:
         print(f'\nListo. Resultados de la heurística en {resultados}')
         return
-    if not os.path.exists(os.path.join(start, 'indicadores_kpi.json')):
+    solo_estimar_cota = args.estimar and args.modelo in ('cota', 'ambos')
+    if not os.path.exists(os.path.join(start, 'indicadores_kpi.json')) and not solo_estimar_cota:
         raise SystemExit(f'No hay una corrida válida para usar como start: {start}. Ejecute primero la heurística.')
 
     if (args.modelo == 'lns' or (args.modelo == 'ambos' and not args.sin_lns)) and not args.estimar:
@@ -133,7 +150,23 @@ def correr(dias_default, argv=None):
             cmd.append('--solo-verificar')
         _ejecutar(cmd, env, f'[extra] MILP integrado sin transbordos internos ({D} días)')
 
-    if args.modelo in ('ambos', 'exacto'):
+    if args.modelo in ('cota', 'ambos'):
+        # la cota no depende del start, pero el gap se informa contra la mejor solución disponible: la del LNS si existe
+        lns = os.path.join(resultados, 'lns')
+        ref = lns if os.path.exists(os.path.join(lns, 'indicadores_kpi.json')) else start
+        cmd = [py, os.path.join(COMUN, 'modelo_integrado_espacio_tiempo.py'),
+               '--corrida', ref,
+               '--salida', os.path.join(resultados, f'cota_optimista_dt{args.dt_cota:g}'),
+               '--libres', 'todos', '--optimista', '--interchange', '--enlace-fuerte',
+               '--dt', f'{args.dt_cota:g}',
+               '--tiempo', f'{args.tiempo_cota if args.tiempo_cota is not None else args.tiempo_exacto:g}']
+        if args.relajacion_cota:
+            cmd.append('--relajacion')
+        if args.estimar:
+            cmd.append('--estimar')
+        _ejecutar(cmd, env, f'[4/4] Cota optimista: red espacio-tiempo optimista de {args.dt_cota * 60:g} min ({D} días)')
+
+    if args.modelo == 'exacto':
         cmd = [py, os.path.join(COMUN, 'milp_continuo_transbordos.py'),
                '--corrida', start,
                '--salida', os.path.join(resultados, 'milp_exacto'),
@@ -143,7 +176,7 @@ def correr(dias_default, argv=None):
                '--norel', str(args.norel), '--gap', '0.01', '--mipfocus', '1']
         if args.estimar:
             cmd.append('--estimar')
-        _ejecutar(cmd, env, f'[4/4] MILP exacto con transbordos e interchanges ({D} días)')
+        _ejecutar(cmd, env, f'[extra] MILP exacto con transbordos e interchanges ({D} días)')
 
     print(f'\nListo. Resultados en {resultados}')
 

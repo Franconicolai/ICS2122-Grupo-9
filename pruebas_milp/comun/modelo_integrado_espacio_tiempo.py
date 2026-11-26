@@ -102,14 +102,22 @@ def interpretar_libres(texto, datos):
 
 
 def construir(datos, dt, ttr, itinerario, libres, estimar=False, transbordos=True, enlace_fuerte=False,
-              deposito_agregado=False):
+              deposito_agregado=False, optimista=False):
     """Arma la red espacio-tiempo integrada. Devuelve la matriz, las columnas y los índices necesarios para
     inyectar el start y leer la solución (o solo el tamaño, si estimar=True). transbordos=False omite el depósito
     de transbordos: la carga solo baja en su destino. enlace_fuerte=True agrega B(a,q) <= min(D_q, P) z(a) en los
     vuelos libres: no corta soluciones enteras, pero ajusta la relajación lineal. deposito_agregado=True lleva un
     solo inventario por (aeropuerto, destino) en vez de uno por avión que baja: ~30 % menos variables, a cambio de
     permitir que un avión vuelva a subir carga que él mismo bajó (relajación; sirve como guía si cada solución se
-    revalida con el paso de carga exacto, como hace busqueda_por_avion.py)."""
+    revalida con el paso de carga exacto, como hace busqueda_por_avion.py).
+
+    optimista=True arma la red OPTIMISTA, una relajación del problema en tiempo continuo: cada vuelo dura
+    floor((horas de bloque + TAT) / DT) bloques en vez de ceil, el TTR y la ventana de mantenimiento se redondean a
+    favor del modelo, la regla de 90 min solo se exige cuando la grilla asegura que el avión estuvo menos de 90 min en
+    tierra, y con interchanges se usan el costo y el handling de la filial más barata. Toda solución factible en tiempo
+    continuo (las que revisa src/validador.py) se lleva a la red tomando el bloque floor(t / DT) de cada salida, así
+    que el óptimo de esta red, y también su cota de Gurobi aunque no cierre, es una cota superior real del margen.
+    Requiere todos los aviones libres y DT <= mínimo de (horas de bloque + TAT), para que ningún vuelo dure 0 bloques."""
     K, E, Q, tau = datos['K'], datos['E'], datos['Q'], datos['tau_e']
     T = int(round(gm.H / dt))
     if abs(T * dt - gm.H) > 1e-9:
@@ -133,7 +141,14 @@ def construir(datos, dt, ttr, itinerario, libres, estimar=False, transbordos=Tru
     SEG = np.array([datos['seguro_k'][k] for k in K])
     HK = np.array([datos['h_k'][k] for k in K])
     OPK = np.array([ops.index(datos['op'][k]) for k in K])
-    dur = {e: max(1, math.ceil((tau[e] + datos['TAT_e'][e]) / dt - 1e-9)) for e in E}
+    if optimista:
+        if len(libres) != len(K):
+            raise ValueError('la red optimista necesita todos los aviones libres (--libres todos)')
+        dur = {e: math.floor((tau[e] + datos['TAT_e'][e]) / dt + 1e-9) for e in E}
+        if min(dur.values()) < 1:
+            raise ValueError(f'con DT = {dt:g} h algún vuelo dura 0 bloques en la red optimista: use un DT menor')
+    else:
+        dur = {e: max(1, math.ceil((tau[e] + datos['TAT_e'][e]) / dt - 1e-9)) for e in E}
 
     # ---------------------------------------------------------------- arcos de vuelo
     # libres: todo tramo de Ek[k] en todo bloque que termine dentro de la semana; fijos: sus vuelos de la corrida
@@ -141,7 +156,10 @@ def construir(datos, dt, ttr, itinerario, libres, estimar=False, transbordos=Tru
     for k in K:
         if k in libres:
             for e in datos['Ek'][k]:
-                for t in range(T - dur[e] + 1):
+                # pesimista: el vuelo y su TAT terminan dentro de la semana; optimista: basta que el vuelo aterrice
+                # dentro de la semana (el TAT del último vuelo puede cruzar el corte, como en tiempo continuo)
+                ultimo = int(math.floor((gm.H - tau[e]) / dt + 1e-9)) if optimista else T - dur[e]
+                for t in range(ultimo + 1):
                     arco_de[k, e, t] = len(lista)
                     lista.append((ik[k], ie[e], t, 1))
         else:
@@ -163,9 +181,18 @@ def construir(datos, dt, ttr, itinerario, libres, estimar=False, transbordos=Tru
     a_tarr = a_t + Edur[a_e]                                     # bloque en que el avión vuelve a estar disponible
     a_land = a_t * dt + Etau[a_e]                                # hora real de aterrizaje
     a_dia = np.floor(a_t * dt / 24 + 1e-9).astype(np.int64) + 1
-    a_avail = np.ceil((a_land + ttr) / dt - 1e-9).astype(np.int64)   # bloque desde el que se puede transbordar
+    if optimista:   # un transbordo exige salida >= aterrizaje + TTR: en bloques, al menos floor((tau + TTR) / DT) después
+        a_avail = a_t + np.floor((Etau[a_e] + ttr) / dt + 1e-9).astype(np.int64)
+    else:
+        a_avail = np.ceil((a_land + ttr) / dt - 1e-9).astype(np.int64)   # bloque desde el que se puede transbordar
+    a_tn = np.minimum(a_tarr, T)                                 # nodo de la carga al llegar (el corte es el último)
     a_P, a_seg, a_h, a_op = P[a_k], SEG[a_k], HK[a_k], OPK[a_k]
     a_costo = np.array([datos['c_ke'][K[k], E[e]] for k, e in zip(a_k, a_e)])
+    h_recibe = HK                                                # handling de quien sube carga del depósito
+    if optimista and datos.get('interchange'):   # relajación: handling de la filial más barata con derechos en el tramo
+        h_min_e = np.array([min(datos['h_op'][o] for o in datos['fil_e'][e]) for e in E])
+        a_h = h_min_e[a_e]
+        h_recibe = np.full(nK, min(datos['h_op'].values()))
     a_dest = np.array([idd.get(A[d], -1) for d in a_d], dtype=np.int64)  # destino de carga del aeropuerto de llegada
     for k, ids in fijos.items():                                # los vuelos fijos deben calzar con la red
         for i, j in zip(ids, ids[1:]):
@@ -249,7 +276,7 @@ def construir(datos, dt, ttr, itinerario, libres, estimar=False, transbordos=Tru
     PM = np.broadcast_to(PKM[..., None], (nK, nA, T, nD))
     PK = np.full((nK, nA, T, nD), -1, dtype=np.int64)
     PK[PM] = V.nuevas(int(PM.sum()), 0, np.broadcast_to(P[:, None, None, None], PM.shape)[PM],
-                      -np.broadcast_to(HK[:, None, None, None], PM.shape)[PM], GRB.CONTINUOUS)  # handling del receptor
+                      -np.broadcast_to(h_recibe[:, None, None, None], PM.shape)[PM], GRB.CONTINUOUS)  # handling del receptor
     SKM = np.broadcast_to(SP[:, :, None, None], (nK, nA, nD, T)).copy()
     OKM = SKM.copy()
     SKM[..., T - 1] = False                                                       # el depósito no cruza la semana
@@ -279,12 +306,12 @@ def construir(datos, dt, ttr, itinerario, libres, estimar=False, transbordos=Tru
     #   = sale en vuelo - embarque inicial + a bordo hacia el bloque siguiente
     ent = []
     ai, di = np.nonzero(XM)
-    ent.append((nodo(a_k[ai], a_d[ai], a_tarr[ai]), di, X[ai, di], 1.0))
+    ent.append((nodo(a_k[ai], a_d[ai], a_tn[ai]), di, X[ai, di], 1.0))
     ent.append((nodo(a_k[ai], a_o[ai], a_t[ai]), di, X[ai, di], -1.0))
     ce = con_entrega
-    ent.append((nodo(a_k[ce], a_d[ce], a_tarr[ce]), a_dest[ce], DL[ce], -1.0))
+    ent.append((nodo(a_k[ce], a_d[ce], a_tn[ce]), a_dest[ce], DL[ce], -1.0))
     ai, di = np.nonzero(DM)
-    ent.append((nodo(a_k[ai], a_d[ai], a_tarr[ai]), di, DR[ai, di], -1.0))
+    ent.append((nodo(a_k[ai], a_d[ai], a_tn[ai]), di, DR[ai, di], -1.0))
     ai, di = np.nonzero(BM)
     ent.append((nodo(a_k[ai], a_o[ai], a_t[ai]), di, B[ai, di], 1.0))
     hk_, ha_, ht_, hd_ = np.nonzero(HM)
@@ -363,13 +390,18 @@ def construir(datos, dt, ttr, itinerario, libres, estimar=False, transbordos=Tru
         inicio = R.nuevas('cruce del corte semanal = avión en uso', nK, '=', 0)
         ck, ca = np.nonzero(G_mask[:, :, T - 1])
         R.entradas(inicio + ck, G[ck, ca, T - 1], 1.0)
-        corte = fr[a_tarr[fr] == T]
+        corte = fr[a_tarr[fr] >= T]   # vuelos que terminan (con su TAT) en el corte o después
         R.entradas(inicio + a_k[corte], z[corte], 1.0)
         R.entradas(inicio + libres_idx, U[libres_idx], -1.0)
         filas_m, cols_m, vals_m = [], [], []
         for k in sorted(libres):
             ap_m, h0, h1 = datos['mant'][k]
-            for tt in range(int(math.floor(h0 / dt)), int(math.ceil(h1 / dt))):
+            if optimista:   # el avión llegó antes de h0 y su TAT termina a más tardar en h0 + TAT; sale después de h1
+                bloques = range(int(math.ceil((h0 + max(datos['TAT_e'].values())) / dt - 1e-9)),
+                                int(math.floor(h1 / dt + 1e-9)))
+            else:
+                bloques = range(int(math.floor(h0 / dt)), int(math.ceil(h1 / dt)))
+            for tt in bloques:
                 fila = len(filas_m) // 2
                 filas_m += [fila, fila]
                 cols_m += [G[ik[k], ia[ap_m], tt % T], U[ik[k]]]
@@ -438,7 +470,10 @@ def construir(datos, dt, ttr, itinerario, libres, estimar=False, transbordos=Tru
     grupos = defaultdict(list)
     for i in np.nonzero(~es_tec[a_d])[0]:
         ventana, tt = [], int(a_tarr[i])
-        while tt * dt - a_land[i] < tat_lleno - 1e-9:
+        # pesimista: la salida del bloque tt ocurre menos de 90 min después del aterrizaje; optimista: solo si eso vale
+        # para toda hora real dentro de los bloques (salida < (tt + 1) DT, aterrizaje >= a_t DT + tau)
+        holgura = dt if optimista else 0.0
+        while tt * dt + holgura - a_land[i] < tat_lleno - 1e-9:
             ventana.append(tt % T)
             tt += 1
         if ventana:
@@ -482,21 +517,24 @@ def construir(datos, dt, ttr, itinerario, libres, estimar=False, transbordos=Tru
         'vt': np.concatenate(V.vt), 'n': V.n, 'constante': constante, 'tamano': tam,
         'T': T, 'dt': dt, 'K': K, 'E': E, 'Etau': Etau, 'ik': ik, 'ia': ia, 'idd': idd, 'libres': libres,
         'arco_de': arco_de, 'a_k': a_k, 'a_e': a_e, 'a_t': a_t, 'a_o': a_o, 'a_d': a_d, 'a_tarr': a_tarr,
-        'a_avail': a_avail, 'a_libre': a_libre, 'a_seg': a_seg,
+        'a_avail': a_avail, 'a_libre': a_libre, 'a_seg': a_seg, 'optimista': optimista,
         'z': z, 'f': f, 'L': L, 'X': X, 'DL': DL, 'DR': DR, 'B': B, 'U': U, 'G': G, 'H': Hd, 'PK': PK,
         'SK': SK, 'OK': OK, 'TOT': TOT, 'SA': SA, 'deposito_agregado': deposito_agregado,
     }
 
 
 def armar_start(red, itinerario, solucion):
-    """MIP start completo: los vuelos de la corrida y su carga del paso final de la heurística (con transbordos)."""
+    """MIP start completo: los vuelos de la corrida y su carga del paso final de la heurística (con transbordos).
+    En la red optimista, cada salida va al bloque floor(t / DT): así se lleva cualquier solución en tiempo continuo."""
     xs = np.zeros(red['n'])
     ik, ia, idd, T, dt = red['ik'], red['ia'], red['idd'], red['T'], red['dt']
+    bloque = ((lambda t: int(math.floor(t / dt + 1e-6))) if red.get('optimista')
+              else (lambda t: int(round(t / dt))))
     vuelo = {}
     for k, legs in itinerario.items():
         arcos = []
         for leg in sorted(legs, key=lambda l: l['pos']):
-            clave = (k, tuple(leg['tramo']), int(round(leg['t_dep'] / dt)))
+            clave = (k, tuple(leg['tramo']), bloque(leg['t_dep']))
             if clave not in red['arco_de']:
                 raise ValueError(f'{k}: el vuelo {leg} no existe en la red (grilla de {dt} h)')
             vuelo[k, leg['pos']] = red['arco_de'][clave]
@@ -592,6 +630,101 @@ def extraer_itinerario(red, x):
     return itinerario
 
 
+def cota_optimista(args, datos, dt, ttr, itinerario, libres, transbordos, etiqueta, kpi, nombre, t0):
+    """Resuelve la red optimista (sin start) y guarda su cota superior en <salida>/cota_optimista.json. La mejor
+    solución de esta red no es necesariamente factible: lo que importa es la cota (ObjBound)."""
+    print('[2/3] Armando la red optimista...', flush=True)
+    t1 = time.time()
+    red = construir(datos, dt, ttr, itinerario, libres, transbordos=transbordos, enlace_fuerte=args.enlace_fuerte,
+                    deposito_agregado=args.deposito_agregado, optimista=True)
+    n_bin = int(np.isin(red['vt'], [GRB.BINARY]).sum())
+    print(f"      {red['n']:,} variables ({n_bin:,} binarias), {red['A'].shape[0]:,} restricciones, "
+          f"{red['A'].nnz:,} no ceros, armado en {time.time() - t1:.0f} s", flush=True)
+    if args.verificar_relajacion:   # una solución factible en tiempo continuo debe caber en la red optimista
+        multi, val = ws.resolver_carga(itinerario, ttr)
+        if gm.INTERCHANGE and val['ok']:
+            itinerario = multi['solucion']['itinerario']
+        xs = armar_start(red, itinerario, multi['solucion'])
+        violaciones, obj = verificar(red, xs, tol=1e-5)
+        print(f"      solución de {nombre}: margen validado {val['margen']:,.2f} USD | validador "
+              f"{'OK' if val['ok'] else val['violaciones'][:3]}")
+        print(f"      en la red optimista: {'cumple todas las restricciones' if not violaciones else violaciones} | "
+              f"objetivo {obj:,.2f} USD ({obj - val['margen']:+,.2f} respecto del margen validado)")
+        ok = not violaciones and obj >= val['margen'] - 1e-3
+        print(f"      relajación verificada: {'SÍ' if ok else 'NO'}")
+        return
+    salida = args.salida or os.path.join('data', 'results', f'MILP_integrado_TSN_{etiqueta}')
+    os.makedirs(salida, exist_ok=True)
+    env = gp.Env(empty=True)
+    env.setParam('OutputFlag', 1)
+    env.start()
+    modelo = gp.Model('red_optimista', env=env)
+    vt = red['vt']
+    if args.relajacion:   # la relajación lineal de la red optimista también es una cota superior real
+        vt = np.full(red['n'], GRB.CONTINUOUS)
+        red['lb'] = np.where(red['vt'] == GRB.SEMICONT, 0.0, red['lb'])
+    xs, obj_start, margen_start = None, None, None
+    if nombre and not args.relajacion:   # start: la corrida llevada a la red (floor(t / DT)); no cambia la cota
+        multi, val = ws.resolver_carga(itinerario, ttr)
+        if val['ok']:
+            xs = armar_start(red, multi['solucion']['itinerario'] if gm.INTERCHANGE else itinerario, multi['solucion'])
+            violaciones, obj_start = verificar(red, xs, tol=1e-5)
+            margen_start = val['margen']
+            print(f'      start: corrida {nombre} (margen validado {margen_start:,.0f} USD) -> objetivo en la red '
+                  f'optimista {obj_start:,.0f} USD{"" if not violaciones else f" [!] no cumple: {violaciones}"}')
+            if violaciones:
+                xs = None
+    xv = modelo.addMVar(red['n'], lb=red['lb'], ub=red['ub'], obj=red['obj'], vtype=vt)
+    modelo.addMConstr(red['A'], xv, red['sentido'], red['rhs'])
+    modelo.ModelSense = GRB.MAXIMIZE
+    modelo.ObjCon = red['constante']
+    red['A'] = None
+    if xs is not None:
+        xv.Start = xs
+    prm = modelo.Params
+    prm.TimeLimit = args.tiempo
+    prm.MIPGap = args.gap
+    prm.MIPFocus = 3 if args.mipfocus == 1 else args.mipfocus   # interesa subir la cota, no encontrar soluciones
+    prm.NodefileStart = 0.5
+    prm.LogFile = os.path.join(salida, 'gurobi_optimista.log')
+    if args.relajacion:
+        prm.Method, prm.Crossover = args.metodo_lp, 0
+    if args.hilos:
+        prm.Threads = args.hilos
+    if args.memoria:
+        prm.SoftMemLimit = args.memoria
+    prm.Presolve = args.presolve
+    print(f'[3/3] Gurobi: hasta {args.tiempo:,.0f} s{" (relajación lineal)" if args.relajacion else ""}...', flush=True)
+    modelo.optimize()
+    cota = modelo.ObjVal if args.relajacion and modelo.Status == GRB.OPTIMAL else modelo.ObjBound
+    # si Gurobi no terminó la raíz, ObjBound es la cota trivial (todo el ingreso posible): no informa nada
+    ingreso_max = sum(1000 * datos['r_q'][q] * datos['D_q'][q] for q in datos['Q'])
+    if args.relajacion and modelo.Status != GRB.OPTIMAL or cota is None or not cota < ingreso_max:
+        print('[!] Gurobi no terminó la raíz (o la relajación): no hay cota útil. Dé más tiempo (--tiempo).')
+        cota = None
+    res = {'modelo': 'red espacio-tiempo optimista (relajación del problema en tiempo continuo)',
+           'relajacion_lineal': args.relajacion, 'dt_h': dt, 'ttr_h': ttr, 'interchanges': bool(datos.get('interchange')),
+           'transbordos_en_modelo': transbordos, 'estado': ws.ESTADOS.get(modelo.Status, str(modelo.Status)),
+           'cota_superior_usd': cota, 'mejor_objetivo_red_optimista_usd': modelo.ObjVal if modelo.SolCount else None,
+           'margen_corrida_referencia_usd': margen_start if margen_start is not None else kpi['margen_usd'],
+           'corrida_referencia': nombre, 'objetivo_start_red_optimista_usd': obj_start,
+           'enlace_fuerte': args.enlace_fuerte, 'ingreso_maximo_usd': ingreso_max,
+           'variables': red['n'], 'tiempo_gurobi_s': modelo.Runtime, 'tiempo_total_s': time.time() - t0}
+    json.dump(res, open(os.path.join(salida, 'cota_optimista.json'), 'w', encoding='utf-8'), indent=2,
+              ensure_ascii=False)
+    print('\n' + '=' * 78)
+    ref = res['margen_corrida_referencia_usd']
+    res['gap_contra_corrida'] = (cota - ref) / cota if cota and cota > 0 and ref is not None else None
+    json.dump(res, open(os.path.join(salida, 'cota_optimista.json'), 'w', encoding='utf-8'), indent=2,
+              ensure_ascii=False)
+    print(f'Estado Gurobi: {res["estado"]} | COTA SUPERIOR del margen: '
+          f'{"no disponible" if cota is None else f"{cota:,.0f} USD"}')
+    if res['gap_contra_corrida'] is not None:
+        print(f'Corrida {nombre}: {ref:,.0f} USD -> pierde a lo más {100 * res["gap_contra_corrida"]:.2f} % '
+              f'respecto del óptimo')
+    print(f'Resultados en {salida}/cota_optimista.json (tiempo total {time.time() - t0:.0f} s)')
+
+
 def main():
     ap = argparse.ArgumentParser(description='MILP integrado en red espacio-tiempo (vuelos, carga y transbordos).')
     ap.add_argument('--libres', default='todos',
@@ -625,6 +758,14 @@ def main():
     ap.add_argument('--metodo-lp', type=int, default=2,
                     help='método de la relajación: 2 barrera (por defecto) o 6 PDHG (primer orden: usa mucha menos '
                          'memoria, pero da un valor aproximado, con tolerancia relativa ~1e-4)')
+    ap.add_argument('--optimista', action='store_true',
+                    help='red optimista (relajación: vuelos de floor((bloque + TAT) / DT) bloques): su cota es una cota '
+                         'superior real del margen en tiempo continuo. Sin start; requiere --libres todos')
+    ap.add_argument('--verificar-relajacion', action='store_true',
+                    help='con --optimista: lleva la solución de --corrida (en tiempo continuo) a la red optimista y revisa '
+                         'que cumpla todas sus restricciones con objetivo >= su margen validado, sin optimizar')
+    ap.add_argument('--interchange', action='store_true',
+                    help='permite que otra filial opere cada vuelo (relajación: filial más barata con derechos)')
     args = ap.parse_args()
 
     t0 = time.time()
@@ -632,9 +773,14 @@ def main():
     nombre = os.path.basename(corrida)
     ruta_meta = os.path.join(corrida, 'metadata.json')
     meta = json.load(open(ruta_meta, encoding='utf-8')) if os.path.exists(ruta_meta) else {}
-    kpi = json.load(open(os.path.join(corrida, 'indicadores_kpi.json'), encoding='utf-8'))['kpis']
+    ruta_kpi = os.path.join(corrida, 'indicadores_kpi.json')
+    if args.optimista and not args.verificar_relajacion and not os.path.exists(ruta_kpi):
+        kpi, nombre = {'margen_usd': None}, None    # la red optimista con todos los aviones libres no usa la corrida
+    else:
+        kpi = json.load(open(ruta_kpi, encoding='utf-8'))['kpis']
     dt = args.dt or float(meta.get('dt', 2))
     ttr = args.ttr if args.ttr is not None else float(kpi.get('ttr_h', 2.0))
+    gm.INTERCHANGE = gm.INTERCHANGE or args.interchange
     datos = gm.cargar_datos()
     libres = interpretar_libres(args.libres, datos)
     etiqueta = ('todos' if len(libres) == len(datos['K']) else 'ninguno' if not libres
@@ -646,15 +792,22 @@ def main():
         etiqueta += '_enlace_fuerte'
     if args.deposito_agregado:
         etiqueta += '_deposito_agregado'
-    itinerario = ws.leer_itinerario(corrida)
+    if args.optimista:
+        etiqueta += '_optimista'
+    itinerario = ws.leer_itinerario(corrida) if nombre else {}
 
     print(f'[1/5] Modelo integrado espacio-tiempo | corrida {nombre} | DT = {dt:g} h | TTR_H = {ttr:g} h | '
           f'aviones libres: {etiqueta} ({len(libres)} de {len(datos["K"])}) | '
-          f'transbordos {"dentro del modelo" if transbordos else "solo en el paso final"}')
-    for clave, valor in construir(datos, dt, ttr, itinerario, libres, estimar=True,
-                                  transbordos=transbordos, deposito_agregado=args.deposito_agregado)['tamano'].items():
+          f'transbordos {"dentro del modelo" if transbordos else "solo en el paso final"}'
+          f'{" | RED OPTIMISTA (cota superior)" if args.optimista else ""}'
+          f'{" | interchanges (filial más barata)" if gm.INTERCHANGE else ""}')
+    for clave, valor in construir(datos, dt, ttr, itinerario, libres, estimar=True, transbordos=transbordos,
+                                  deposito_agregado=args.deposito_agregado, optimista=args.optimista)['tamano'].items():
         print(f'      {clave}: {valor:,}')
     if args.estimar:
+        return
+    if args.optimista:
+        cota_optimista(args, datos, dt, ttr, itinerario, libres, transbordos, etiqueta, kpi, nombre, t0)
         return
 
     print('[2/5] Start: vuelos de la corrida con su carga y transbordos (paso final de la heurística, gap 1e-6)...',

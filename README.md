@@ -345,3 +345,14 @@ Nota: quedaron todas las restricciones comentadas.
   - **Límite.** El modelo completo exacto tendría 108 millones de binarias de transbordo y no cabe ni en 32 GB. Una cota global real necesita una relajación demostrada, que queda pendiente.
   - **Supuestos que siguen abiertos:** tramos de más de 9 h con carga reducida (excluidos), distribución equilibrada de frecuencias (apagada), TTR de 2 h y costo nulo del interchange.
 
+**Hito 19**
+- **Integrante**: Vicente Olea (con apoyo de Claude Code)
+- **Fecha**: 26 de Noviembre de 2026
+- **Desarrollo**: cota optimista, para medir cuánto pierden las heurísticas con un gap verdadero. Detalles en `pruebas_milp/README_cota_optimista.md`.
+  - **Motivo.** El MILP exacto en tiempo continuo se quedó sin memoria en 32 GB en las pruebas de 1 día (4,5 M de columnas y 3,3 M de binarias) y de 2 días (~16 M de variables).
+  - **Red espacio-tiempo optimista** (`modelo_integrado_espacio_tiempo.py --optimista`). Los vuelos duran `floor((bloque + TAT) / DT)` bloques en vez de `ceil`, y el TTR, el mantenimiento, la regla de 90 min y los interchanges se redondean a favor del modelo. Es una relajación del problema en tiempo continuo: su cota es una cota superior real del margen, aunque Gurobi no cierre el gap.
+    - Verificado con `--verificar-relajacion`: soluciones en tiempo continuo de R4 y del LNS de 1 día caben en la red con objetivo ≥ su margen validado (868.026,70 = 868.026,70 sin interchanges; 884.080 ≥ 879.369 en 1 día).
+    - Tiene 7,1 a 14,1 M de variables en 2 días, con unas 45 veces menos binarias que el MILP exacto.
+  - **Pruebas de horizonte reducido.** El ejecutor corre por defecto el LNS y la cota optimista; el MILP exacto solo con `--modelo exacto`. La prueba principal es la de 2 días, que conserva 23 de 25 frecuencias. En 1 día (Sara Kita), el LNS llegó a 879.369 contra 678.263 de la heurística con interchanges (+30 %); falta su cota.
+  - **`verificar_frecuencias.py`.** Revisa con un modelo solo de rotaciones si las frecuencias se pueden cumplir. Mostró que con las 25 frecuencias la instancia de 1 día es infactible incluso en la relajación, y que la de 2 días es factible con las grillas de 2, 1 y 0,5 h.
+  - **Heurística.** Ya no aborta si un operador no alcanza las frecuencias que le deja el paso 1: el faltante queda penalizado y se reoptimiza a los demás operadores (`src/reoptimizacion_por_avion.py`). Sin faltantes, hace lo mismo que antes.
