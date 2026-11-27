@@ -1,0 +1,221 @@
+
+Gurobi 13.0.3 (win64) logging started Thu Nov 26 09:01:01 2026
+
+Set parameter LogFile to value "C:\Users\sarak\Capstone\ICS2122-Grupo-9\pruebas_milp\1_dias\resultados\cota_optimista_dt1\gurobi_optimista.log"
+Set parameter Method to value 2
+Set parameter Crossover to value 0
+Set parameter Presolve to value -1
+Gurobi Optimizer version 13.0.3 build v13.0.3rc0 (win64 - Windows 11+.0 (26200.2))
+
+CPU model: Intel(R) Core(TM) Ultra 9 285H, instruction set [SSE2|AVX|AVX2]
+Thread count: 16 physical cores, 16 logical processors, using up to 16 threads
+
+Non-default parameters:
+TimeLimit  10800
+MIPGap  0.01
+Method  2
+Crossover  0
+MIPFocus  3
+NodefileStart  0.5
+
+Optimize a model with 2226621 rows, 3273241 columns and 10991355 nonzeros (Max)
+Model fingerprint: 0xf34735c9
+Model has 533311 linear objective coefficients
+Coefficient statistics:
+  Matrix range     [1e+00, 5e+01]
+  Objective range  [4e+01, 7e+04]
+  Bounds range     [1e+00, 5e+01]
+  RHS range        [1e+00, 6e+02]
+
+Presolve removed 995645 rows and 1529353 columns (presolve time = 5s)...
+Presolve removed 1005610 rows and 1539494 columns (presolve time = 10s)...
+Presolve removed 1005610 rows and 1539494 columns
+Presolve time: 11.00s
+Presolved: 1221011 rows, 1733747 columns, 6401472 nonzeros
+Elapsed ordering time = 5s
+Elapsed ordering time = 10s
+Elapsed ordering time = 15s
+Elapsed ordering time = 20s
+Elapsed ordering time = 25s
+Elapsed ordering time = 30s
+Elapsed ordering time = 35s
+Elapsed ordering time = 40s
+Elapsed ordering time = 45s
+Elapsed ordering time = 50s
+Elapsed ordering time = 55s
+Elapsed ordering time = 60s
+Elapsed ordering time = 65s
+Elapsed ordering time = 70s
+Elapsed ordering time = 256s
+Elapsed ordering time = 261s
+Elapsed ordering time = 266s
+Elapsed ordering time = 270s
+Elapsed ordering time = 275s
+Elapsed ordering time = 280s
+Elapsed ordering time = 285s
+Elapsed ordering time = 290s
+Elapsed ordering time = 295s
+Elapsed ordering time = 300s
+Elapsed ordering time = 305s
+Elapsed ordering time = 310s
+Elapsed ordering time = 315s
+Elapsed ordering time = 320s
+Elapsed ordering time = 325s
+Elapsed ordering time = 330s
+Elapsed ordering time = 335s
+Elapsed ordering time = 340s
+Elapsed ordering time = 345s
+Elapsed ordering time = 350s
+Elapsed ordering time = 355s
+Elapsed ordering time = 360s
+Elapsed ordering time = 365s
+Elapsed ordering time = 370s
+Elapsed ordering time = 375s
+Elapsed ordering time = 380s
+Elapsed ordering time = 385s
+Elapsed ordering time = 390s
+Elapsed ordering time = 395s
+Elapsed ordering time = 400s
+Elapsed ordering time = 405s
+Elapsed ordering time = 410s
+Elapsed ordering time = 415s
+Elapsed ordering time = 420s
+Elapsed ordering time = 425s
+Elapsed ordering time = 430s
+Elapsed ordering time = 435s
+Elapsed ordering time = 440s
+Elapsed ordering time = 445s
+Elapsed ordering time = 450s
+Elapsed ordering time = 496s
+Elapsed ordering time = 500s
+Elapsed ordering time = 505s
+Elapsed ordering time = 510s
+Elapsed ordering time = 515s
+Elapsed ordering time = 520s
+Elapsed ordering time = 525s
+Elapsed ordering time = 530s
+Elapsed ordering time = 535s
+Elapsed ordering time = 540s
+Elapsed ordering time = 545s
+Elapsed ordering time = 550s
+Elapsed ordering time = 555s
+Elapsed ordering time = 560s
+Elapsed ordering time = 565s
+Elapsed ordering time = 570s
+Elapsed ordering time = 575s
+Elapsed ordering time = 580s
+Elapsed ordering time = 585s
+Elapsed ordering time = 590s
+Elapsed ordering time = 595s
+Elapsed ordering time = 600s
+Elapsed ordering time = 605s
+Elapsed ordering time = 610s
+Elapsed ordering time = 644s
+Elapsed ordering time = 646s
+Elapsed ordering time = 650s
+Elapsed ordering time = 655s
+Elapsed ordering time = 660s
+Elapsed ordering time = 665s
+Elapsed ordering time = 670s
+Elapsed ordering time = 675s
+Elapsed ordering time = 680s
+Elapsed ordering time = 685s
+Elapsed ordering time = 690s
+Elapsed ordering time = 695s
+Elapsed ordering time = 700s
+Elapsed ordering time = 715s
+Elapsed ordering time = 720s
+Elapsed ordering time = 725s
+Elapsed ordering time = 730s
+Elapsed ordering time = 735s
+Elapsed ordering time = 740s
+Elapsed ordering time = 745s
+Elapsed ordering time = 750s
+Elapsed ordering time = 755s
+Elapsed ordering time = 760s
+Elapsed ordering time = 765s
+Elapsed ordering time = 770s
+Elapsed ordering time = 775s
+Elapsed ordering time = 780s
+Elapsed ordering time = 785s
+Elapsed ordering time = 790s
+Elapsed ordering time = 795s
+Elapsed ordering time = 800s
+Elapsed ordering time = 805s
+Elapsed ordering time = 810s
+Elapsed ordering time = 815s
+Elapsed ordering time = 820s
+Ordering time: 850.93s
+
+Barrier statistics:
+ AA' NZ     : 9.754e+06
+ Factor NZ  : 4.372e+09 (roughly 36.0 GB of memory)
+ Factor Ops : 1.529e+14 (roughly 360 seconds per iteration)
+ Threads    : 16
+
+                  Objective                Residual
+Iter       Primal          Dual         Primal    Dual     Compl     Time
+   0   2.60362638e+11  1.20282020e+12  3.44e+06 3.25e+03  1.54e+07   880s
+   1   1.11795135e+11  1.21092758e+12  1.73e+06 1.50e+04  8.39e+06   881s
+   2   5.97589694e+10  1.19462887e+12  1.04e+06 2.97e+03  4.92e+06   881s
+   3   1.31469256e+10  1.08114612e+12  2.80e+05 4.47e+02  1.39e+06   882s
+   4   6.36717233e+09  7.29985696e+11  1.48e+05 1.91e+02  6.87e+05   882s
+   5   3.20363980e+09  5.61505475e+11  8.33e+04 1.39e+02  3.89e+05   883s
+   6   9.52338999e+08  4.33392725e+11  3.74e+04 9.66e+01  2.10e+05   883s
+   7   7.98851521e+08  3.00334562e+11  3.28e+04 6.57e+01  1.66e+05   884s
+   8   5.35740023e+08  1.97587518e+11  2.50e+04 4.15e+01  1.19e+05   885s
+   9   3.81681469e+08  1.43176010e+11  1.91e+04 2.90e+01  8.96e+04   886s
+  10   2.72620969e+08  1.00880425e+11  1.51e+04 1.95e+01  6.85e+04   887s
+  11   1.79111297e+08  6.97539912e+10  1.13e+04 1.24e+01  5.08e+04   888s
+  12   1.27545649e+08  5.51442273e+10  8.93e+03 8.93e+00  4.07e+04   889s
+  13   9.80961513e+07  4.02740799e+10  7.54e+03 5.53e+00  3.34e+04   890s
+  14   6.47219429e+07  2.97066526e+10  5.68e+03 3.08e+00  2.54e+04   891s
+  15   4.25867031e+07  2.32816657e+10  4.36e+03 1.51e+00  1.98e+04   893s
+  16   2.64090785e+07  1.75040574e+10  3.40e+03 3.42e-02  1.54e+04   894s
+  17   1.38634820e+07  1.36140995e+10  2.50e+03 1.28e-09  1.17e+04   895s
+  18   8.31433091e+06  1.13730014e+10  1.98e+03 1.34e-09  9.46e+03   896s
+  19   3.12340560e+06  9.32138297e+09  1.44e+03 2.68e-09  7.22e+03   898s
+  20   3.78463476e+05  7.08459233e+09  1.01e+03 3.20e-09  5.25e+03   900s
+  21   4.81387976e+04  6.08291225e+09  7.96e+02 3.09e-09  4.28e+03   903s
+  22  -3.56561819e+05  4.95446174e+09  5.71e+02 2.85e-09  3.22e+03   906s
+  23  -5.52067415e+05  3.69759145e+09  3.88e+02 1.80e-09  2.27e+03   909s
+  24  -9.48879331e+05  2.52417733e+09  3.00e+02 2.79e-09  1.69e+03   910s
+  25  -1.13722313e+06  2.07070230e+09  2.04e+02 2.10e-09  1.24e+03   911s
+  26  -1.03034657e+06  1.75271255e+09  1.61e+02 1.98e-09  1.01e+03   914s
+  27  -7.83251719e+05  1.42511448e+09  1.22e+02 1.05e-09  7.88e+02   916s
+  28  -7.02369602e+05  1.28858862e+09  1.09e+02 6.98e-10  7.11e+02   919s
+  29  -6.28509464e+05  1.09534989e+09  7.77e+01 8.15e-10  5.48e+02   922s
+  30  -5.64582836e+05  1.01976131e+09  6.81e+01 8.15e-10  4.95e+02   924s
+  31  -5.23444974e+05  9.59864440e+08  6.17e+01 6.98e-10  4.58e+02   928s
+  32  -4.78775378e+05  8.44127496e+08  5.52e+01 6.98e-10  4.07e+02   931s
+  33  -4.38981767e+05  8.12715063e+08  5.00e+01 7.57e-10  3.81e+02   935s
+  34  -4.12534026e+05  7.93639720e+08  4.70e+01 7.64e-10  3.65e+02   939s
+  35  -3.68116062e+05  7.73817463e+08  4.30e+01 7.57e-10  3.45e+02   944s
+  36  -3.26246508e+05  7.41792180e+08  3.98e+01 6.98e-10  3.26e+02   949s
+  37  -2.93812145e+05  6.99076233e+08  3.69e+01 6.82e-10  3.05e+02   953s
+  38  -2.00719588e+05  5.99392731e+08  3.00e+01 7.28e-10  2.55e+02   957s
+  39  -1.32560628e+05  5.29578245e+08  2.39e+01 5.98e-10  2.17e+02   962s
+  40  -9.80037331e+04  4.60005022e+08  2.13e+01 6.19e-10  1.91e+02   969s
+  41  -5.84847070e+04  4.43350929e+08  1.92e+01 6.34e-10  1.79e+02   985s
+  42  -4.46701629e+04  4.11771391e+08  1.79e+01 7.23e-10  1.67e+02  1012s
+  43   5.30926701e+03  3.79362649e+08  1.52e+01 6.76e-10  1.50e+02  1044s
+  44   2.64963721e+04  3.33382227e+08  1.40e+01 7.30e-10  1.35e+02  1089s
+  45   5.36370634e+04  3.24844650e+08  1.25e+01 6.96e-10  1.27e+02  1132s
+  46   6.77829416e+04  3.10560386e+08  1.17e+01 7.74e-10  1.21e+02  1176s
+  47   7.98752722e+04  2.88098065e+08  1.10e+01 1.05e-09  1.13e+02  1222s
+  48   9.81529286e+04  2.73347323e+08  9.81e+00 1.21e-09  1.05e+02  1268s
+  49   7.35796107e+04  2.69168119e+08  9.67e+00 1.15e-09  1.03e+02  1324s
+  50   7.40086507e+04  2.36577645e+08  8.49e+00 9.94e-10  9.10e+01  1361s
+  51   8.11817603e+04  2.12011182e+08  7.05e+00 8.56e-10  7.95e+01  1408s
+  52   8.40421147e+04  1.99209176e+08  6.26e+00 8.12e-10  7.34e+01  1464s
+  53   8.46779809e+04  1.75229878e+08  5.35e+00 7.45e-10  6.42e+01  1550s
+  54   8.87927666e+04  1.36173454e+08  3.93e+00 6.54e-10  4.93e+01  1893s
+  55   9.89547690e+04  1.13386957e+08  2.82e+00 8.30e-10  3.93e+01  2683s
+  56   1.24554523e+05  7.93916764e+07  1.69e+00 7.89e-10  2.65e+01  3533s
+  57   1.90059605e+05  4.41864815e+07  1.18e+00 6.66e-10  1.58e+01  4451s
+  58   2.09514676e+05  3.99665617e+07  1.07e+00 7.64e-10  1.44e+01  5213s
+  59   2.79991487e+05  3.27279050e+07  8.00e-01 6.45e-10  1.15e+01  6008s
+
+Barrier performed 59 iterations in 6008.69 seconds (2685.16 work units)
+Optimization interrupted
+

@@ -1,0 +1,174 @@
+
+Gurobi 13.0.3 (win64) logging started Tue Nov 24 14:44:04 2026
+
+Set parameter LogFile to value "C:\Users\sarak\Capstone\ICS2122-Grupo-9\pruebas_milp\2_dias\resultados\lns\logs\gurobi_AC-03+AC-14.log"
+Set parameter SoftMemLimit to value 6
+Gurobi Optimizer version 13.0.3 build v13.0.3rc0 (win64 - Windows 11+.0 (26200.2))
+
+CPU model: Intel(R) Core(TM) Ultra 9 285H, instruction set [SSE2|AVX|AVX2]
+Thread count: 16 physical cores, 16 logical processors, using up to 16 threads
+
+Non-default parameters:
+TimeLimit  240
+SoftMemLimit  6
+FeasibilityTol  1e-05
+MIPFocus  1
+NodefileStart  0.5
+NoRelHeurTime  60
+LogToConsole  0
+
+Optimize a model with 356128 rows, 433301 columns and 3690856 nonzeros (Max)
+Model fingerprint: 0xeed4d6c7
+Model has 83061 linear objective coefficients
+Variable types: 273318 continuous, 159983 integer (159983 binary)
+Coefficient statistics:
+  Matrix range     [3e-01, 5e+01]
+  Objective range  [4e+01, 4e+04]
+  Bounds range     [2e-01, 6e+02]
+  RHS range        [1e+00, 9e+01]
+
+Loaded user MIP start with objective 1.50831e+06
+
+Presolve removed 101333 rows and 159977 columns (presolve time = 5s)...
+Presolve removed 101341 rows and 159981 columns (presolve time = 10s)...
+Presolve removed 101341 rows and 159981 columns (presolve time = 18s)...
+Presolve removed 101341 rows and 174373 columns (presolve time = 21s)...
+Presolve removed 111766 rows and 185925 columns (presolve time = 25s)...
+Presolve removed 111858 rows and 185925 columns (presolve time = 30s)...
+Presolve removed 111858 rows and 185925 columns (presolve time = 35s)...
+Presolve removed 113055 rows and 191091 columns
+Presolve time: 39.86s
+Presolved: 243073 rows, 242210 columns, 2360914 nonzeros
+Variable types: 160378 continuous, 81832 integer (81799 binary)
+Starting NoRel heuristic
+Found phase-1 solution: relaxation 32
+Found phase-1 solution: relaxation 32
+Elapsed time for NoRel heuristic: 6s (best bound 3.18991e+06)
+Found phase-1 solution: relaxation 21
+Found phase-1 solution: relaxation 5
+Elapsed time for NoRel heuristic: 12s (best bound 3.18991e+06)
+Found phase-1 solution: relaxation 1
+Elapsed time for NoRel heuristic: 21s (best bound 3.18991e+06)
+Elapsed time for NoRel heuristic: 41s (best bound 3.15127e+06)
+Elapsed time for NoRel heuristic: 60s (best bound 3.15127e+06)
+Found phase-1 solution: relaxation 0
+Transition to phase 2
+Elapsed time for NoRel heuristic: 91s (best bound 3.15127e+06)
+NoRel heuristic complete
+Deterministic concurrent LP optimizer: primal simplex, dual simplex, and barrier
+Showing barrier log only...
+
+Root barrier log...
+
+Elapsed ordering time = 5s
+Elapsed ordering time = 10s
+Elapsed ordering time = 18s
+Elapsed ordering time = 20s
+Elapsed ordering time = 26s
+Elapsed ordering time = 30s
+Ordering time: 29.83s
+
+Barrier performed 0 iterations in 166.44 seconds (98.60 work units)
+Memory limit reached
+
+
+
+Root relaxation: memory limit, 17642 iterations, 34.61 seconds (15.06 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0          -    0      1508307.44 3151266.39   109%     -  166s
+
+Explored 1 nodes (17642 simplex iterations) in 166.67 seconds (94.40 work units)
+Thread count was 16 (of 16 available processors)
+
+Solution count 1: 1.50831e+06 
+
+Memory limit reached
+Best objective 1.508307438000e+06, best bound 3.151266387077e+06, gap 108.9273%
+
+Gurobi 13.0.3 (win64) logging started Wed Nov 25 03:48:03 2026
+
+Set parameter LogFile to value "C:\Users\sarak\Capstone\ICS2122-Grupo-9\pruebas_milp\2_dias\resultados\lns\logs\gurobi_AC-03+AC-14.log"
+Set parameter SoftMemLimit to value 20
+Gurobi Optimizer version 13.0.3 build v13.0.3rc0 (win64 - Windows 11+.0 (26200.2))
+
+CPU model: Intel(R) Core(TM) Ultra 9 285H, instruction set [SSE2|AVX|AVX2]
+Thread count: 16 physical cores, 16 logical processors, using up to 16 threads
+
+Non-default parameters:
+TimeLimit  240
+SoftMemLimit  20
+FeasibilityTol  1e-05
+MIPFocus  1
+NodefileStart  0.5
+NoRelHeurTime  60
+LogToConsole  0
+
+Optimize a model with 357399 rows, 437789 columns and 3706168 nonzeros (Max)
+Model fingerprint: 0x1d729aca
+Model has 83061 linear objective coefficients
+Variable types: 277526 continuous, 160263 integer (160263 binary)
+Coefficient statistics:
+  Matrix range     [3e-01, 5e+01]
+  Objective range  [4e+01, 4e+04]
+  Bounds range     [1e+00, 6e+02]
+  RHS range        [1e+00, 9e+01]
+
+Loaded user MIP start with objective 1.78047e+06
+
+Presolve removed 101158 rows and 160465 columns (presolve time = 5s)...
+Presolve removed 101158 rows and 160465 columns (presolve time = 13s)...
+Presolve removed 101158 rows and 172965 columns (presolve time = 15s)...
+Presolve removed 111167 rows and 183034 columns (presolve time = 20s)...
+Presolve removed 111174 rows and 183034 columns (presolve time = 25s)...
+Presolve removed 112962 rows and 189661 columns (presolve time = 30s)...
+Presolve removed 112660 rows and 189360 columns
+Presolve time: 30.63s
+Presolved: 244739 rows, 248429 columns, 2494606 nonzeros
+Variable types: 166138 continuous, 82291 integer (82255 binary)
+Starting NoRel heuristic
+Found phase-1 solution: relaxation 29
+Found phase-1 solution: relaxation 29
+Found phase-1 solution: relaxation 15
+Found phase-1 solution: relaxation 4
+Elapsed time for NoRel heuristic: 9s (best bound 2.98992e+06)
+Found phase-1 solution: relaxation 0
+Transition to phase 2
+Elapsed time for NoRel heuristic: 16s (best bound 2.96923e+06)
+Elapsed time for NoRel heuristic: 21s (best bound 2.96923e+06)
+Elapsed time for NoRel heuristic: 29s (best bound 2.92165e+06)
+Elapsed time for NoRel heuristic: 36s (best bound 2.7841e+06)
+Elapsed time for NoRel heuristic: 52s (best bound 2.77877e+06)
+Elapsed time for NoRel heuristic: 63s (best bound 2.77659e+06)
+NoRel heuristic complete
+Deterministic concurrent LP optimizer: primal simplex, dual simplex, and barrier
+Showing barrier log only...
+
+Root barrier log...
+
+Elapsed ordering time = 5s
+Elapsed ordering time = 10s
+Elapsed ordering time = 15s
+Ordering time: 42.64s
+
+Barrier performed 0 iterations in 140.53 seconds (122.25 work units)
+Memory limit reached
+
+
+
+Root relaxation: memory limit, 0 iterations, 51.64 seconds (41.01 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0          -    0      1780467.18 2776590.77  55.9%     -  146s
+
+Explored 1 nodes (0 simplex iterations) in 146.28 seconds (122.25 work units)
+Thread count was 16 (of 16 available processors)
+
+Solution count 1: 1.78047e+06 
+
+Memory limit reached
+Best objective 1.780467180000e+06, best bound 2.776590768485e+06, gap 55.9473%

@@ -1,0 +1,580 @@
+
+Gurobi 13.0.3 (win64) logging started Tue Nov 24 11:37:56 2026
+
+Set parameter LogFile to value "C:\Users\sarak\Capstone\ICS2122-Grupo-9\pruebas_milp\2_dias\resultados\lns\logs\gurobi_AC-05.log"
+Set parameter SoftMemLimit to value 6
+Gurobi Optimizer version 13.0.3 build v13.0.3rc0 (win64 - Windows 11+.0 (26200.2))
+
+CPU model: Intel(R) Core(TM) Ultra 9 285H, instruction set [SSE2|AVX|AVX2]
+Thread count: 16 physical cores, 16 logical processors, using up to 16 threads
+
+Non-default parameters:
+TimeLimit  240
+SoftMemLimit  6
+FeasibilityTol  1e-05
+MIPFocus  1
+NodefileStart  0.5
+NoRelHeurTime  60
+LogToConsole  0
+
+Optimize a model with 119312 rows, 270017 columns and 2410736 nonzeros (Max)
+Model fingerprint: 0xd065443e
+Model has 83061 linear objective coefficients
+Variable types: 180230 continuous, 89787 integer (89787 binary)
+Coefficient statistics:
+  Matrix range     [3e-01, 5e+01]
+  Objective range  [4e+01, 4e+04]
+  Bounds range     [2e-01, 6e+02]
+  RHS range        [1e+00, 9e+01]
+
+Loaded user MIP start with objective 1.50784e+06
+
+Presolve removed 95343 rows and 180992 columns (presolve time = 5s)...
+Presolve removed 95562 rows and 182530 columns
+Presolve time: 6.72s
+Presolved: 23750 rows, 87487 columns, 538750 nonzeros
+Variable types: 77943 continuous, 9544 integer (9541 binary)
+Starting NoRel heuristic
+Elapsed time for NoRel heuristic: 7s (best bound 2.96791e+06)
+Elapsed time for NoRel heuristic: 12s (best bound 2.88757e+06)
+Elapsed time for NoRel heuristic: 19s (best bound 2.84935e+06)
+Found heuristic solution: objective 1507842.2387
+Elapsed time for NoRel heuristic: 24s (best bound 2.68102e+06)
+Elapsed time for NoRel heuristic: 32s (best bound 2.68102e+06)
+Found heuristic solution: objective 1507842.2392
+Elapsed time for NoRel heuristic: 43s (best bound 2.66335e+06)
+Elapsed time for NoRel heuristic: 49s (best bound 2.61301e+06)
+Elapsed time for NoRel heuristic: 56s (best bound 2.61301e+06)
+Elapsed time for NoRel heuristic: 62s (best bound 2.6063e+06)
+NoRel heuristic complete
+Deterministic concurrent LP optimizer: primal simplex, dual simplex, and barrier
+Showing barrier log only...
+
+Root barrier log...
+
+Ordering time: 2.18s
+
+Barrier statistics:
+ AA' NZ     : 1.814e+06
+ Factor NZ  : 3.634e+07 (roughly 340 MB of memory)
+ Factor Ops : 1.027e+11 (roughly 1 second per iteration)
+ Threads    : 14
+
+                  Objective                Residual
+Iter       Primal          Dual         Primal    Dual     Compl     Time
+   0  -6.79130551e+08  1.84884214e+10  1.05e+04 1.44e+04  1.48e+06    72s
+   1  -4.81293059e+08  1.75430666e+10  7.54e+03 2.37e+04  1.07e+06    73s
+   2  -2.21099658e+08  1.55210418e+10  3.59e+03 1.11e+04  5.23e+05    73s
+   3  -8.35234329e+07  1.00292419e+10  1.33e+03 6.18e-10  1.91e+05    74s
+   4  -4.10895796e+07  5.79318712e+09  6.36e+02 4.95e-10  8.76e+04    75s
+   5  -1.72987537e+07  2.06835984e+09  2.40e+02 7.57e-10  2.98e+04    75s
+   6  -7.14893546e+06  9.43132837e+08  8.45e+01 2.07e-09  1.13e+04    76s
+   7  -4.32068452e+06  3.31477347e+08  3.69e+01 1.82e-09  4.37e+03    77s
+   8  -3.04265101e+06  2.24784576e+08  1.86e+01 1.40e-09  2.48e+03    77s
+   9  -2.32945384e+06  1.38177371e+08  1.01e+01 1.18e-09  1.41e+03    78s
+  10  -1.74742762e+06  1.15665219e+08  5.47e+00 1.02e-09  9.75e+02    79s
+  11  -1.24892349e+06  6.40291841e+07  3.62e+00 1.39e-09  5.62e+02    79s
+  12  -9.88633245e+05  4.55693715e+07  2.94e+00 3.49e-09  4.07e+02    80s
+  13  -3.60782157e+05  2.07298884e+07  1.64e+00 5.47e-09  1.85e+02    81s
+  14   1.41677602e+05  1.26430787e+07  7.73e-01 2.79e-09  9.35e+01    82s
+  15   4.38169407e+05  8.74701979e+06  5.20e-01 2.59e-09  5.85e+01    82s
+  16   5.00931025e+05  7.75716327e+06  4.72e-01 3.12e-09  5.05e+01    83s
+  17   6.51479864e+05  6.43424537e+06  3.76e-01 2.99e-09  3.90e+01    84s
+  18   7.93054103e+05  5.30848023e+06  2.98e-01 2.55e-09  2.96e+01    84s
+  19   8.64293705e+05  4.63984566e+06  2.75e-01 1.81e-09  2.48e+01    85s
+  20   1.04890947e+06  4.09271178e+06  2.02e-01 1.65e-09  1.92e+01    86s
+  21   1.16474995e+06  3.75785901e+06  1.76e-01 1.75e-09  1.63e+01    86s
+  22   1.24426193e+06  3.56427762e+06  1.62e-01 1.94e-09  1.46e+01    87s
+  23   1.28226306e+06  3.47677628e+06  1.56e-01 2.53e-09  1.38e+01    88s
+  24   1.30750819e+06  3.46304245e+06  1.53e-01 3.20e-09  1.36e+01    89s
+  25   1.37192300e+06  3.38906875e+06  1.43e-01 3.06e-09  1.27e+01    89s
+  26   1.43747805e+06  3.33118069e+06  1.33e-01 2.54e-09  1.19e+01    90s
+  27   1.54153034e+06  3.21612265e+06  1.21e-01 2.09e-09  1.05e+01    91s
+  28   1.61917396e+06  3.10600350e+06  1.11e-01 2.05e-09  9.36e+00    91s
+  29   1.69628280e+06  2.96895214e+06  9.67e-02 1.85e-09  7.96e+00    92s
+  30   1.69230122e+06  2.83105961e+06  9.05e-02 1.82e-09  7.08e+00    93s
+  31   1.71946188e+06  2.73919762e+06  8.23e-02 2.41e-09  6.30e+00    93s
+  32   1.73439997e+06  2.71377804e+06  7.93e-02 2.13e-09  6.04e+00    94s
+  33   1.79213058e+06  2.61014347e+06  6.78e-02 1.80e-09  5.01e+00    95s
+  34   1.80969654e+06  2.57958785e+06  6.45e-02 1.91e-09  4.71e+00    95s
+  35   1.84860161e+06  2.52093014e+06  5.63e-02 2.59e-09  4.09e+00    96s
+  36   1.85503433e+06  2.48449525e+06  5.37e-02 2.14e-09  3.82e+00    97s
+  37   1.89501038e+06  2.44820907e+06  4.63e-02 2.49e-09  3.33e+00    98s
+  38   1.92484662e+06  2.43561970e+06  4.26e-02 2.29e-09  3.08e+00    98s
+  39   1.98061561e+06  2.40193492e+06  3.57e-02 2.05e-09  2.54e+00    99s
+  40   2.01832698e+06  2.36688119e+06  3.08e-02 2.37e-09  2.10e+00   100s
+  41   2.02500723e+06  2.35679888e+06  2.98e-02 2.76e-09  2.00e+00   100s
+  42   2.04039429e+06  2.34264841e+06  2.69e-02 2.20e-09  1.82e+00   101s
+  43   2.05718807e+06  2.32707382e+06  2.43e-02 2.59e-09  1.62e+00   102s
+  44   2.06943319e+06  2.32509829e+06  2.29e-02 2.35e-09  1.53e+00   102s
+  45   2.07079579e+06  2.30815358e+06  2.23e-02 1.78e-09  1.43e+00   103s
+  46   2.09350551e+06  2.29213402e+06  1.91e-02 1.38e-09  1.19e+00   104s
+  47   2.09796187e+06  2.28065226e+06  1.84e-02 1.67e-09  1.10e+00   104s
+  48   2.12144884e+06  2.27062614e+06  1.47e-02 1.61e-09  8.92e-01   105s
+  49   2.13261384e+06  2.26178809e+06  1.29e-02 2.03e-09  7.71e-01   106s
+  50   2.13442900e+06  2.25132161e+06  1.19e-02 1.84e-09  6.94e-01   106s
+  51   2.14676647e+06  2.23184717e+06  9.54e-03 1.64e-09  5.06e-01   107s
+  52   2.15330375e+06  2.22675050e+06  8.25e-03 1.86e-09  4.36e-01   108s
+  53   2.16386186e+06  2.21921392e+06  6.31e-03 1.96e-09  3.27e-01   109s
+  54   2.17001342e+06  2.21476071e+06  5.08e-03 1.53e-09  2.64e-01   109s
+  55   2.17396395e+06  2.21246837e+06  4.27e-03 1.28e-09  2.26e-01   110s
+  56   2.17827852e+06  2.20967032e+06  3.40e-03 1.57e-09  1.84e-01   111s
+  57   2.18155910e+06  2.20637524e+06  2.86e-03 1.21e-09  1.46e-01   111s
+  58   2.18456128e+06  2.20572375e+06  2.36e-03 1.48e-09  1.24e-01   112s
+  59   2.18958762e+06  2.20350464e+06  1.56e-03 1.94e-09  8.14e-02   113s
+  60   2.19438675e+06  2.20148894e+06  7.75e-04 1.76e-09  4.14e-02   113s
+  61   2.19726354e+06  2.20035545e+06  3.27e-04 1.04e-09  1.80e-02   114s
+  62   2.19876703e+06  2.19963101e+06  1.00e-04 1.32e-09  5.06e-03   115s
+  63   2.19938974e+06  2.19948853e+06  1.08e-05 1.25e-09  5.75e-04   116s
+  64   2.19946258e+06  2.19947255e+06  1.09e-06 1.45e-09  5.77e-05   116s
+  65   2.19946507e+06  2.19947240e+06  1.65e-06 1.28e-09  4.22e-05   117s
+  66   2.19946830e+06  2.19947130e+06  7.22e-07 1.41e-09  1.73e-05   118s
+  67   2.19947012e+06  2.19947100e+06  2.17e-07 1.57e-09  5.05e-06   118s
+  68   2.19947082e+06  2.19947097e+06  1.84e-08 1.70e-09  8.13e-07   119s
+  69   2.19947095e+06  2.19947095e+06  2.20e-08 1.01e-09  3.77e-08   120s
+  70   2.19947095e+06  2.19947095e+06  1.24e-10 1.03e-09  5.46e-11   120s
+
+Barrier solved model in 70 iterations and 120.37 seconds (66.02 work units)
+Optimal objective 2.19947095e+06
+
+
+Root crossover log...
+
+    7822 DPushes remaining with DInf 0.0000000e+00               120s
+       0 DPushes remaining with DInf 0.0000000e+00               120s
+
+    3640 PPushes remaining with PInf 0.0000000e+00               120s
+       0 PPushes remaining with PInf 0.0000000e+00               121s
+
+  Push phase complete: Pinf 0.0000000e+00, Dinf 3.4487696e-09    121s
+
+
+Root simplex log...
+
+Iteration    Objective       Primal Inf.    Dual Inf.      Time
+   10457    2.1994710e+06   0.000000e+00   0.000000e+00    121s
+Crossover time: 0.25 seconds (0.22 work units)
+Concurrent spin time: 1.00s
+
+Solved with barrier
+   15984    2.1994710e+06   0.000000e+00   0.000000e+00    124s
+
+Extra simplex iterations after uncrush: 5527
+
+Root relaxation: objective 2.199471e+06, 15984 iterations, 55.21 seconds (41.75 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0 2199470.95    0  884 1507842.24 2199470.95  45.9%     -  139s
+     0     0          -    0      1507842.24 2199470.95  45.9%     -  240s
+
+Cutting planes:
+  Gomory: 1
+  Implied bound: 60
+  MIR: 49
+  Flow cover: 279
+  Zero half: 1
+  RLT: 69
+  Relax-and-lift: 13
+  BQP: 1
+
+Explored 1 nodes (106042 simplex iterations) in 240.13 seconds (199.87 work units)
+Thread count was 16 (of 16 available processors)
+
+Solution count 3: 1.50784e+06 1.50784e+06 1.50784e+06 
+
+Time limit reached
+Best objective 1.507842239132e+06, best bound 2.199470950918e+06, gap 45.8688%
+
+Gurobi 13.0.3 (win64) logging started Tue Nov 24 23:19:22 2026
+
+Set parameter LogFile to value "C:\Users\sarak\Capstone\ICS2122-Grupo-9\pruebas_milp\2_dias\resultados\lns\logs\gurobi_AC-05.log"
+Set parameter SoftMemLimit to value 20
+Gurobi Optimizer version 13.0.3 build v13.0.3rc0 (win64 - Windows 11+.0 (26200.2))
+
+CPU model: Intel(R) Core(TM) Ultra 9 285H, instruction set [SSE2|AVX|AVX2]
+Thread count: 16 physical cores, 16 logical processors, using up to 16 threads
+
+Non-default parameters:
+TimeLimit  240
+SoftMemLimit  20
+FeasibilityTol  1e-05
+MIPFocus  1
+NodefileStart  0.5
+NoRelHeurTime  60
+LogToConsole  0
+
+Optimize a model with 119676 rows, 272337 columns and 2419496 nonzeros (Max)
+Model fingerprint: 0xcd44e97c
+Model has 83061 linear objective coefficients
+Variable types: 182438 continuous, 89899 integer (89899 binary)
+Coefficient statistics:
+  Matrix range     [3e-01, 5e+01]
+  Objective range  [4e+01, 4e+04]
+  Bounds range     [1e+00, 6e+02]
+  RHS range        [1e+00, 9e+01]
+
+Loaded user MIP start with objective 1.51518e+06
+
+Presolve removed 95162 rows and 180485 columns (presolve time = 5s)...
+Presolve removed 95506 rows and 182771 columns
+Presolve time: 6.42s
+Presolved: 24170 rows, 89566 columns, 553815 nonzeros
+Variable types: 79918 continuous, 9648 integer (9646 binary)
+Starting NoRel heuristic
+Found heuristic solution: objective 1515179.1212
+Found heuristic solution: objective 1515179.1218
+Elapsed time for NoRel heuristic: 5s (best bound 2.90416e+06)
+Found heuristic solution: objective 1515179.1221
+Found heuristic solution: objective 1515179.1224
+Found heuristic solution: objective 1515179.1228
+Found heuristic solution: objective 1515179.1230
+Elapsed time for NoRel heuristic: 10s (best bound 2.90416e+06)
+Elapsed time for NoRel heuristic: 16s (best bound 2.90416e+06)
+Found heuristic solution: objective 1515179.1232
+Elapsed time for NoRel heuristic: 22s (best bound 2.86607e+06)
+Found heuristic solution: objective 1515179.1235
+Elapsed time for NoRel heuristic: 27s (best bound 2.81735e+06)
+Found heuristic solution: objective 1515179.1239
+Found heuristic solution: objective 1515179.1242
+Found heuristic solution: objective 1515179.1246
+Found heuristic solution: objective 1515179.1249
+Elapsed time for NoRel heuristic: 33s (best bound 2.66865e+06)
+Elapsed time for NoRel heuristic: 39s (best bound 2.66865e+06)
+Elapsed time for NoRel heuristic: 48s (best bound 2.61383e+06)
+Elapsed time for NoRel heuristic: 54s (best bound 2.58427e+06)
+Elapsed time for NoRel heuristic: 62s (best bound 2.5805e+06)
+NoRel heuristic complete
+Deterministic concurrent LP optimizer: primal simplex, dual simplex, and barrier
+Showing barrier log only...
+
+Root barrier log...
+
+Ordering time: 2.08s
+
+Barrier statistics:
+ AA' NZ     : 1.906e+06
+ Factor NZ  : 4.007e+07 (roughly 400 MB of memory)
+ Factor Ops : 1.275e+11 (roughly 1 second per iteration)
+ Threads    : 14
+
+                  Objective                Residual
+Iter       Primal          Dual         Primal    Dual     Compl     Time
+   0  -6.79048257e+08  1.89811230e+10  1.05e+04 1.43e+04  1.48e+06    71s
+   1  -4.69032974e+08  1.77336159e+10  7.41e+03 1.92e+04  1.03e+06    72s
+   2  -2.18856844e+08  1.56245826e+10  3.57e+03 8.20e+03  5.13e+05    72s
+   3  -7.69562540e+07  1.03322772e+10  1.23e+03 7.64e-10  1.80e+05    73s
+   4  -4.12852213e+07  6.15363538e+09  6.38e+02 6.40e-10  8.96e+04    74s
+   5  -1.55367190e+07  2.56337438e+09  2.12e+02 5.77e-10  3.03e+04    75s
+   6  -7.96551138e+06  8.65353272e+08  9.11e+01 6.25e-10  1.12e+04    76s
+   7  -4.26616904e+06  2.70552808e+08  3.42e+01 5.82e-10  3.77e+03    76s
+   8  -2.66816185e+06  1.34579173e+08  1.19e+01 5.82e-10  1.51e+03    77s
+   9  -2.12083915e+06  7.59811066e+07  7.16e+00 4.72e-10  8.62e+02    78s
+  10  -1.25965795e+06  5.28747734e+07  3.65e+00 5.00e-10  5.02e+02    79s
+  11  -1.18599337e+06  4.06188864e+07  3.43e+00 6.40e-10  4.11e+02    80s
+  12  -8.98580309e+05  3.06678094e+07  2.71e+00 4.64e-10  3.03e+02    80s
+  13  -5.91705331e+05  2.23755013e+07  2.03e+00 4.06e-10  2.11e+02    81s
+  14  -1.29897314e+05  1.61705161e+07  1.20e+00 4.49e-10  1.32e+02    82s
+  15   3.21280080e+05  8.64014171e+06  5.96e-01 3.94e-10  6.02e+01    83s
+  16   4.86637926e+05  6.83507403e+06  4.66e-01 4.31e-10  4.43e+01    84s
+  17   7.11883389e+05  5.42852460e+06  3.41e-01 4.98e-10  3.14e+01    85s
+  18   7.50033364e+05  4.82995429e+06  3.18e-01 5.13e-10  2.71e+01    85s
+  19   8.26913831e+05  4.52048973e+06  2.87e-01 5.63e-10  2.42e+01    86s
+  20   9.19260121e+05  4.20072836e+06  2.53e-01 5.81e-10  2.12e+01    87s
+  21   1.12893236e+06  3.85498095e+06  1.99e-01 5.32e-10  1.72e+01    88s
+  22   1.26104538e+06  3.62146015e+06  1.61e-01 6.00e-10  1.46e+01    89s
+  23   1.47857822e+06  3.39455001e+06  1.25e-01 5.29e-10  1.17e+01    89s
+  24   1.63828523e+06  3.18328566e+06  1.05e-01 5.65e-10  9.47e+00    90s
+  25   1.67207436e+06  3.08263912e+06  9.91e-02 6.63e-10  8.63e+00    91s
+  26   1.73799509e+06  2.87105646e+06  8.16e-02 6.25e-10  6.85e+00    92s
+  27   1.78487552e+06  2.74948615e+06  6.53e-02 5.47e-10  5.72e+00    93s
+  28   1.80344202e+06  2.71376490e+06  6.22e-02 6.41e-10  5.39e+00    93s
+  29   1.82898758e+06  2.66739169e+06  5.64e-02 6.64e-10  4.93e+00    94s
+  30   1.86147554e+06  2.58541177e+06  5.06e-02 7.86e-10  4.25e+00    95s
+  31   1.88371723e+06  2.54273819e+06  4.67e-02 7.29e-10  3.86e+00    96s
+  32   1.90663564e+06  2.48810128e+06  4.15e-02 7.47e-10  3.39e+00    97s
+  33   1.92647838e+06  2.47283487e+06  3.91e-02 7.35e-10  3.18e+00    97s
+  34   1.99644928e+06  2.45038098e+06  3.00e-02 6.60e-10  2.62e+00    98s
+  35   2.01941441e+06  2.43030470e+06  2.73e-02 7.16e-10  2.37e+00    99s
+  36   2.05026574e+06  2.41896242e+06  2.36e-02 6.76e-10  2.11e+00   100s
+  37   2.05021029e+06  2.41408988e+06  2.33e-02 8.10e-10  2.09e+00   101s
+  38   2.05521428e+06  2.40561135e+06  2.26e-02 8.59e-10  2.01e+00   101s
+  39   2.07797843e+06  2.38140976e+06  1.87e-02 8.14e-10  1.73e+00   102s
+  40   2.10274995e+06  2.35226164e+06  1.51e-02 7.39e-10  1.41e+00   103s
+  41   2.11304150e+06  2.34159768e+06  1.39e-02 7.94e-10  1.29e+00   104s
+  42   2.11812078e+06  2.33380433e+06  1.33e-02 8.71e-10  1.22e+00   105s
+  43   2.12498640e+06  2.32364350e+06  1.23e-02 7.38e-10  1.12e+00   105s
+  44   2.12997351e+06  2.31248299e+06  1.14e-02 9.41e-10  1.03e+00   106s
+  45   2.14658506e+06  2.29410554e+06  8.96e-03 6.75e-10  8.29e-01   107s
+  46   2.15204531e+06  2.27149717e+06  7.85e-03 7.07e-10  6.71e-01   108s
+  47   2.16550609e+06  2.25578594e+06  5.53e-03 6.42e-10  5.02e-01   109s
+  48   2.17153511e+06  2.24977817e+06  4.46e-03 6.95e-10  4.33e-01   110s
+  49   2.17734067e+06  2.24227904e+06  3.42e-03 6.50e-10  3.57e-01   110s
+  50   2.18173224e+06  2.22720010e+06  2.71e-03 5.79e-10  2.51e-01   112s
+  51   2.18404233e+06  2.22191866e+06  2.40e-03 5.03e-10  2.10e-01   113s
+  52   2.18568515e+06  2.21906709e+06  2.20e-03 5.41e-10  1.85e-01   114s
+  53   2.18874379e+06  2.21792280e+06  1.82e-03 6.70e-10  1.61e-01   115s
+  54   2.19021863e+06  2.21679859e+06  1.66e-03 7.21e-10  1.47e-01   115s
+  55   2.19635432e+06  2.21301016e+06  9.85e-04 6.15e-10  9.16e-02   116s
+  56   2.20213493e+06  2.20947106e+06  3.97e-04 4.65e-10  4.01e-02   117s
+  57   2.20479192e+06  2.20761879e+06  1.37e-04 4.37e-10  1.54e-02   118s
+  58   2.20586993e+06  2.20661942e+06  3.73e-05 4.28e-10  4.07e-03   119s
+  59   2.20626956e+06  2.20638784e+06  5.38e-06 3.65e-10  6.38e-04   119s
+  60   2.20631638e+06  2.20635251e+06  1.87e-06 3.83e-10  1.95e-04   120s
+  61   2.20633518e+06  2.20634583e+06  4.96e-07 4.14e-10  5.73e-05   121s
+  62   2.20634033e+06  2.20634323e+06  1.36e-07 3.92e-10  1.56e-05   122s
+  63   2.20634210e+06  2.20634264e+06  3.38e-08 3.97e-10  2.90e-06   123s
+  64   2.20634234e+06  2.20634242e+06  4.66e-08 3.93e-10  4.41e-07   124s
+  65   2.20634240e+06  2.20634240e+06  3.53e-08 4.06e-10  4.43e-08   124s
+  66   2.20634240e+06  2.20634240e+06  3.32e-08 4.09e-10  2.76e-08   125s
+
+Barrier solved model in 66 iterations and 125.30 seconds (70.51 work units)
+Optimal objective 2.20634240e+06
+
+
+Root crossover log...
+
+    8041 DPushes remaining with DInf 0.0000000e+00               125s
+       0 DPushes remaining with DInf 0.0000000e+00               125s
+
+    3670 PPushes remaining with PInf 0.0000000e+00               125s
+       0 PPushes remaining with PInf 0.0000000e+00               126s
+
+  Push phase complete: Pinf 0.0000000e+00, Dinf 5.3590587e-09    126s
+
+
+Root simplex log...
+
+Iteration    Objective       Primal Inf.    Dual Inf.      Time
+   10728    2.2063424e+06   0.000000e+00   0.000000e+00    126s
+Crossover time: 0.27 seconds (0.22 work units)
+Concurrent spin time: 3.63s
+
+Solved with barrier
+   13289    2.2064944e+06   0.000000e+00   7.851282e+06    130s
+   16804    2.2063424e+06   0.000000e+00   0.000000e+00    132s
+
+Extra simplex iterations after uncrush: 6076
+
+Root relaxation: objective 2.206342e+06, 16804 iterations, 63.33 seconds (45.95 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0 2206342.41    0  886 1515179.12 2206342.41  45.6%     -  134s
+     0     0          -    0      1515179.12 2206342.41  45.6%     -  240s
+
+Cutting planes:
+  Gomory: 1
+  Implied bound: 59
+  MIR: 58
+  Flow cover: 276
+  Flow path: 1
+  Zero half: 1
+  RLT: 66
+  Relax-and-lift: 15
+  BQP: 1
+
+Explored 1 nodes (86302 simplex iterations) in 240.12 seconds (192.59 work units)
+Thread count was 16 (of 16 available processors)
+
+Solution count 10: 1.51518e+06 1.51518e+06 1.51518e+06 ... 1.51518e+06
+
+Time limit reached
+Best objective 1.515179124906e+06, best bound 2.206342406536e+06, gap 45.6159%
+
+Gurobi 13.0.3 (win64) logging started Wed Nov 25 00:55:22 2026
+
+Set parameter LogFile to value "C:\Users\sarak\Capstone\ICS2122-Grupo-9\pruebas_milp\2_dias\resultados\lns\logs\gurobi_AC-05.log"
+Set parameter SoftMemLimit to value 20
+Gurobi Optimizer version 13.0.3 build v13.0.3rc0 (win64 - Windows 11+.0 (26200.2))
+
+CPU model: Intel(R) Core(TM) Ultra 9 285H, instruction set [SSE2|AVX|AVX2]
+Thread count: 16 physical cores, 16 logical processors, using up to 16 threads
+
+Non-default parameters:
+TimeLimit  240
+SoftMemLimit  20
+FeasibilityTol  1e-05
+MIPFocus  1
+NodefileStart  0.5
+NoRelHeurTime  60
+LogToConsole  0
+
+Optimize a model with 119937 rows, 272061 columns and 2417828 nonzeros (Max)
+Model fingerprint: 0xb2dc6f69
+Model has 83061 linear objective coefficients
+Variable types: 182134 continuous, 89927 integer (89927 binary)
+Coefficient statistics:
+  Matrix range     [3e-01, 5e+01]
+  Objective range  [4e+01, 4e+04]
+  Bounds range     [1e+00, 6e+02]
+  RHS range        [1e+00, 9e+01]
+
+Loaded user MIP start with objective 1.78047e+06
+
+Presolve removed 94895 rows and 179224 columns (presolve time = 5s)...
+Presolve removed 95198 rows and 182435 columns
+Presolve time: 7.33s
+Presolved: 24739 rows, 89626 columns, 545233 nonzeros
+Variable types: 79752 continuous, 9874 integer (9871 binary)
+Starting NoRel heuristic
+Elapsed time for NoRel heuristic: 5s (best bound 2.74333e+06)
+Found heuristic solution: objective 1780467.1806
+Found heuristic solution: objective 1780467.1816
+Elapsed time for NoRel heuristic: 13s (best bound 2.74333e+06)
+Elapsed time for NoRel heuristic: 24s (best bound 2.56951e+06)
+Elapsed time for NoRel heuristic: 29s (best bound 2.53776e+06)
+Elapsed time for NoRel heuristic: 38s (best bound 2.53776e+06)
+Elapsed time for NoRel heuristic: 45s (best bound 2.53776e+06)
+Elapsed time for NoRel heuristic: 52s (best bound 2.53051e+06)
+Elapsed time for NoRel heuristic: 61s (best bound 2.53051e+06)
+NoRel heuristic complete
+Deterministic concurrent LP optimizer: primal simplex, dual simplex, and barrier
+Showing barrier log only...
+
+Root barrier log...
+
+Ordering time: 2.05s
+
+Barrier statistics:
+ AA' NZ     : 1.915e+06
+ Factor NZ  : 3.810e+07 (roughly 350 MB of memory)
+ Factor Ops : 1.088e+11 (less than 1 second per iteration)
+ Threads    : 14
+
+                  Objective                Residual
+Iter       Primal          Dual         Primal    Dual     Compl     Time
+   0  -6.47193407e+08  1.90723151e+10  9.90e+03 1.36e+04  1.42e+06    71s
+   1  -4.60434338e+08  1.80893963e+10  7.16e+03 2.42e+04  1.03e+06    72s
+   2  -2.11468390e+08  1.54955408e+10  3.42e+03 8.59e+03  4.97e+05    73s
+   3  -6.60321507e+07  9.53628556e+09  1.04e+03 8.15e-10  1.56e+05    73s
+   4  -2.59010487e+07  5.16251952e+09  3.84e+02 6.77e-10  6.12e+04    74s
+   5  -1.01401263e+07  2.43163436e+09  1.22e+02 5.57e-10  2.25e+04    75s
+   6  -6.63528583e+06  1.25144068e+09  6.82e+01 3.80e-10  1.17e+04    76s
+   7  -4.47943262e+06  5.10366688e+08  3.86e+01 4.14e-10  5.44e+03    77s
+   8  -2.65711195e+06  2.92338927e+08  1.60e+01 6.98e-10  2.65e+03    77s
+   9  -2.20851214e+06  1.46183905e+08  1.18e+01 4.19e-09  1.56e+03    78s
+  10  -1.49728833e+06  1.29518714e+08  7.07e+00 4.42e-09  1.14e+03    79s
+  11  -9.97147349e+05  5.96482184e+07  4.96e+00 3.73e-09  6.09e+02    80s
+  12  -3.50372695e+05  2.62236817e+07  2.78e+00 7.10e-09  2.82e+02    81s
+  13   1.35825986e+05  1.77733596e+07  1.48e+00 4.42e-09  1.58e+02    81s
+  14   6.74682028e+05  9.75294490e+06  5.62e-01 2.21e-09  6.62e+01    82s
+  15   9.09866908e+05  7.14327460e+06  3.57e-01 1.92e-09  4.18e+01    83s
+  16   9.42128872e+05  6.22923710e+06  3.34e-01 1.51e-09  3.52e+01    84s
+  17   1.09911032e+06  5.48169811e+06  2.40e-01 1.28e-09  2.77e+01    84s
+  18   1.21723992e+06  4.73669939e+06  1.98e-01 8.73e-10  2.18e+01    85s
+  19   1.30126222e+06  4.24876940e+06  1.67e-01 7.28e-10  1.80e+01    86s
+  20   1.39354838e+06  3.88012751e+06  1.27e-01 6.40e-10  1.47e+01    87s
+  21   1.45638024e+06  3.39321186e+06  1.02e-01 4.80e-10  1.13e+01    87s
+  22   1.55999354e+06  3.03214506e+06  7.33e-02 3.78e-10  8.39e+00    88s
+  23   1.60002102e+06  2.98405288e+06  6.80e-02 3.49e-10  7.86e+00    89s
+  24   1.60404248e+06  2.81917328e+06  6.70e-02 2.91e-10  6.93e+00    90s
+  25   1.67032432e+06  2.71619448e+06  5.74e-02 2.85e-10  5.94e+00    91s
+  26   1.67991988e+06  2.69225532e+06  5.60e-02 5.66e-10  5.75e+00    91s
+  27   1.69797536e+06  2.69093315e+06  5.40e-02 4.05e-10  5.63e+00    92s
+  28   1.76318832e+06  2.67045289e+06  4.93e-02 3.78e-10  5.14e+00    93s
+  29   1.79824419e+06  2.60270488e+06  4.52e-02 3.84e-10  4.56e+00    94s
+  30   1.79235784e+06  2.56935180e+06  4.43e-02 6.38e-10  4.40e+00    95s
+  31   1.83914207e+06  2.53257055e+06  3.92e-02 7.63e-10  3.92e+00    95s
+  32   1.86119284e+06  2.51586573e+06  3.54e-02 6.39e-10  3.68e+00    96s
+  33   1.88058469e+06  2.50613968e+06  3.33e-02 3.95e-10  3.51e+00    97s
+  34   1.91941586e+06  2.44223048e+06  2.76e-02 3.23e-10  2.92e+00    98s
+  35   1.92730283e+06  2.43133939e+06  2.64e-02 3.52e-10  2.81e+00    98s
+  36   1.96297572e+06  2.37386967e+06  2.24e-02 3.17e-10  2.29e+00    99s
+  37   1.97102737e+06  2.33485969e+06  2.16e-02 7.24e-10  2.04e+00   100s
+  38   2.01792936e+06  2.30811135e+06  1.58e-02 3.45e-10  1.61e+00   101s
+  39   2.02723121e+06  2.29614506e+06  1.50e-02 3.70e-10  1.49e+00   102s
+  40   2.05264801e+06  2.26126987e+06  1.23e-02 2.85e-10  1.16e+00   102s
+  41   2.07334222e+06  2.24032935e+06  1.02e-02 2.45e-10  9.27e-01   103s
+  42   2.08788546e+06  2.23243536e+06  8.60e-03 3.73e-10  8.00e-01   104s
+  43   2.09545060e+06  2.22357325e+06  7.78e-03 1.12e-09  7.09e-01   105s
+  44   2.10051286e+06  2.21613263e+06  7.15e-03 3.87e-10  6.40e-01   106s
+  45   2.10383281e+06  2.20759516e+06  6.70e-03 3.17e-10  5.75e-01   106s
+  46   2.11813261e+06  2.19549415e+06  4.53e-03 3.48e-10  4.25e-01   107s
+  47   2.12631001e+06  2.18242319e+06  3.42e-03 2.52e-10  3.08e-01   108s
+  48   2.12823109e+06  2.17904016e+06  3.18e-03 3.23e-10  2.79e-01   109s
+  49   2.12856880e+06  2.17491748e+06  3.13e-03 3.59e-10  2.55e-01   109s
+  50   2.13294394e+06  2.17359078e+06  2.58e-03 3.21e-10  2.23e-01   110s
+  51   2.13692619e+06  2.17123372e+06  2.18e-03 3.06e-10  1.88e-01   111s
+  52   2.13851989e+06  2.16983832e+06  2.03e-03 3.98e-10  1.72e-01   112s
+  53   2.14421518e+06  2.16744475e+06  1.45e-03 5.62e-10  1.27e-01   112s
+  54   2.14695018e+06  2.16560592e+06  1.18e-03 7.81e-10  1.02e-01   113s
+  55   2.15096130e+06  2.16415669e+06  8.04e-04 8.58e-10  7.20e-02   114s
+  56   2.15691644e+06  2.16159780e+06  2.64e-04 3.04e-10  2.54e-02   115s
+  57   2.15826760e+06  2.16123804e+06  1.50e-04 2.41e-10  1.60e-02   116s
+  58   2.15901833e+06  2.16052331e+06  8.98e-05 5.41e-10  8.19e-03   116s
+  59   2.15942100e+06  2.16035414e+06  5.79e-05 2.53e-10  5.09e-03   117s
+  60   2.15953792e+06  2.16031411e+06  4.87e-05 2.55e-10  4.23e-03   118s
+  61   2.15955045e+06  2.16029991e+06  4.78e-05 3.06e-10  4.09e-03   119s
+  62   2.15965836e+06  2.16024584e+06  3.95e-05 2.43e-10  3.21e-03   119s
+  63   2.15981420e+06  2.16021771e+06  2.77e-05 3.59e-10  2.21e-03   120s
+  64   2.15999430e+06  2.16019204e+06  1.33e-05 2.09e-10  1.08e-03   121s
+  65   2.16009269e+06  2.16017640e+06  5.55e-06 5.24e-10  4.57e-04   122s
+  66   2.16015811e+06  2.16016744e+06  5.11e-07 4.28e-10  5.04e-05   123s
+  67   2.16016150e+06  2.16016635e+06  2.80e-07 5.11e-10  2.63e-05   123s
+  68   2.16016300e+06  2.16016626e+06  1.85e-07 2.25e-10  1.76e-05   124s
+  69   2.16016458e+06  2.16016607e+06  8.26e-08 1.57e-09  8.04e-06   125s
+  70   2.16016562e+06  2.16016594e+06  1.25e-07 1.18e-09  1.74e-06   126s
+  71   2.16016586e+06  2.16016592e+06  2.40e-08 6.60e-10  3.38e-07   127s
+  72   2.16016589e+06  2.16016592e+06  1.17e-08 5.79e-09  1.51e-07   127s
+  73   2.16016591e+06  2.16016592e+06  2.72e-08 4.92e-09  5.03e-08   128s
+  74   2.16016592e+06  2.16016592e+06  8.44e-08 3.75e-10  3.70e-09   129s
+
+Barrier solved model in 74 iterations and 128.81 seconds (71.45 work units)
+Optimal objective 2.16016592e+06
+
+
+Root crossover log...
+
+    9128 DPushes remaining with DInf 0.0000000e+00               129s
+       0 DPushes remaining with DInf 0.0000000e+00               129s
+
+    2184 PPushes remaining with PInf 0.0000000e+00               129s
+       0 PPushes remaining with PInf 0.0000000e+00               129s
+
+  Push phase complete: Pinf 0.0000000e+00, Dinf 2.3189840e-09    129s
+
+
+Root simplex log...
+
+Iteration    Objective       Primal Inf.    Dual Inf.      Time
+   10051    2.1601659e+06   0.000000e+00   0.000000e+00    129s
+Crossover time: 0.29 seconds (0.26 work units)
+Concurrent spin time: 0.00s
+
+Solved with barrier
+   12508    2.1602893e+06   0.000000e+00   2.610629e+07    130s
+   15095    2.1601659e+06   0.000000e+00   0.000000e+00    131s
+
+Extra simplex iterations after uncrush: 5044
+
+Root relaxation: objective 2.160166e+06, 15095 iterations, 62.75 seconds (44.44 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0 2160165.92    0  678 1780467.18 2160165.92  21.3%     -  153s
+     0     0 2130299.48    0  623 1780467.18 2130299.48  19.6%     -  227s
+     0     0 2130298.07    0  603 1780467.18 2130298.07  19.6%     -  232s
+H    0     0                    1780467.1841 2130298.07  19.6%     -  233s
+H    0     0                    1780467.1848 2130298.07  19.6%     -  233s
+     0     0          -    0      1780467.18 2130298.07  19.6%     -  240s
+
+Cutting planes:
+  Gomory: 1
+  Cover: 1
+  Implied bound: 19
+  MIR: 16
+  Flow cover: 139
+  RLT: 30
+  Relax-and-lift: 2
+
+Explored 1 nodes (106679 simplex iterations) in 240.11 seconds (204.49 work units)
+Thread count was 16 (of 16 available processors)
+
+Solution count 5: 1.78047e+06 1.78047e+06 1.78047e+06 ... 1.78047e+06
+
+Time limit reached
+Best objective 1.780467184764e+06, best bound 2.130298067950e+06, gap 19.6483%
