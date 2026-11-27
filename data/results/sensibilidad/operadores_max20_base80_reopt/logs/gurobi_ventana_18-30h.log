@@ -1,0 +1,104 @@
+
+Gurobi 12.0.3 (mac64[arm]) logging started Thu Nov 26 23:08:50 2026
+
+Set parameter LogFile to value "data/results/sensibilidad/operadores_max20_base80_reopt/logs/gurobi_ventana_18-30h.log"
+Set parameter SoftMemLimit to value 6
+Gurobi Optimizer version 12.0.3 build v12.0.3rc0 (mac64[arm] - Darwin 24.6.0 24G90)
+
+CPU model: Apple M1 Pro
+Thread count: 10 physical cores, 10 logical processors, using up to 10 threads
+
+Non-default parameters:
+TimeLimit  120
+SoftMemLimit  6
+FeasibilityTol  1e-05
+MIPFocus  1
+NodefileStart  0.5
+NoRelHeurTime  30
+LogToConsole  0
+
+Optimize a model with 257231 rows, 852880 columns and 4127660 nonzeros
+Model fingerprint: 0x893355fe
+Variable types: 697225 continuous, 155655 integer (155655 binary)
+Coefficient statistics:
+  Matrix range     [3e-01, 2e+02]
+  Objective range  [4e+01, 7e+04]
+  Bounds range     [2e-01, 8e+02]
+  RHS range        [1e+00, 3e+02]
+
+Loaded user MIP start with objective 7.54563e+06
+
+Presolve removed 204400 rows and 510760 columns
+Presolve time: 2.67s
+Presolve removed 209103 rows and 527575 columns
+Presolve time: 2.37s
+Presolved: 48128 rows, 325305 columns, 1035953 nonzeros
+Variable types: 313541 continuous, 11764 integer (10798 binary)
+Starting NoRel heuristic
+Found phase-1 solution: relaxation 0
+Transition to phase 2
+Elapsed time for NoRel heuristic: 6s (best bound 8.06325e+06)
+Elapsed time for NoRel heuristic: 14s (best bound 7.98481e+06)
+Elapsed time for NoRel heuristic: 19s (best bound 7.921e+06)
+Elapsed time for NoRel heuristic: 25s (best bound 7.91665e+06)
+Elapsed time for NoRel heuristic: 33s (best bound 7.90637e+06)
+NoRel heuristic complete
+Deterministic concurrent LP optimizer: primal simplex, dual simplex, and barrier
+Showing barrier log only...
+
+Root barrier log...
+
+Ordering time: 2.35s
+
+Barrier statistics:
+ Dense cols : 111
+ AA' NZ     : 1.579e+06
+ Factor NZ  : 5.243e+07 (roughly 600 MB of memory)
+ Factor Ops : 2.234e+11 (less than 1 second per iteration)
+ Threads    : 8
+
+                  Objective                Residual
+Iter       Primal          Dual         Primal    Dual     Compl     Time
+   0  -3.93305007e+09  6.21221874e+10  1.29e+04 5.71e+03  1.62e+06    41s
+   1  -3.89029090e+09  6.20230379e+10  1.28e+04 2.59e+05  1.60e+06    42s
+   2  -2.21904429e+09  5.96745554e+10  7.30e+03 2.03e+05  9.48e+05    43s
+   3  -1.26100355e+09  4.61609287e+10  4.15e+03 3.40e+04  5.16e+05    44s
+   4  -3.16623835e+08  2.82321752e+10  1.03e+03 2.09e+02  1.42e+05    45s
+   5  -7.40207363e+07  5.20909451e+09  2.28e+02 9.85e+00  2.67e+04    47s
+   6  -3.79492722e+07  1.46805672e+09  1.04e+02 1.74e+00  1.06e+04    48s
+   7  -1.91352338e+07  4.14433254e+08  3.91e+01 2.77e-01  3.75e+03    49s
+   8  -1.11387774e+07  2.06976856e+08  1.27e+01 9.58e-02  1.31e+03    50s
+   9  -8.52296821e+06  1.16179645e+08  6.41e+00 4.11e-02  6.64e+02    51s
+  10  -5.94260202e+06  6.23449174e+07  2.93e+00 1.51e-02  3.09e+02    53s
+  11  -4.17617366e+06  4.00061771e+07  2.31e+00 7.08e-03  2.17e+02    54s
+  12  -1.92267795e+06  2.84413323e+07  1.27e+00 3.91e-03  1.23e+02    56s
+  13  -7.70845106e+05  2.14136465e+07  8.85e-01 2.41e-03  8.27e+01    57s
+  14   7.10836770e+05  1.67032553e+07  5.02e-01 1.51e-03  4.98e+01    58s
+
+Barrier performed 14 iterations in 58.91 seconds (84.83 work units)
+Barrier solve interrupted - model solved by another algorithm
+
+Concurrent spin time: 0.07s
+
+Solved with dual simplex
+
+Root simplex log...
+
+Iteration    Objective       Primal Inf.    Dual Inf.      Time
+   24986    7.8765556e+06   0.000000e+00   0.000000e+00     59s
+Extra simplex iterations after uncrush: 134
+
+Root relaxation: objective 7.876556e+06, 24986 iterations, 21.24 seconds (22.64 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0 infeasible    0      7545625.02 7545625.02 -0.00%     -   60s
+
+Explored 1 nodes (29946 simplex iterations) in 60.12 seconds (50.73 work units)
+Thread count was 10 (of 10 available processors)
+
+Solution count 1: 7.54563e+06 
+
+Optimal solution found (tolerance 1.00e-04)
+Best objective 7.545625018000e+06, best bound 7.545625018000e+06, gap 0.0000%

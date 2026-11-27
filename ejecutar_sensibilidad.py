@@ -32,29 +32,41 @@ ESCENARIOS = {
 
 GRUPOS = {
     'control': [
-        ('base', 'flexible', 2.0, 'base', True),
+        ('base', 'flexible', 2.0, 'base', True, None, 0.0),
     ],
     'prioridad1': [
-        ('pac_3800', 'flexible', 2.0, None, True),
-        ('pac_4250', 'flexible', 2.0, None, True),
-        ('pac_4450', 'flexible', 2.0, None, True),
-        ('combustible_-20', 'flexible', 2.0, None, True),
-        ('combustible_+20', 'flexible', 2.0, None, True),
-        ('combustible_+40', 'flexible', 2.0, None, True),
-        ('demanda_-20', 'flexible', 2.0, None, True),
-        ('demanda_-10', 'flexible', 2.0, None, True),
-        ('demanda_+10', 'flexible', 2.0, None, True),
-        ('demanda_+20', 'flexible', 2.0, None, True),
+        ('pac_3800', 'flexible', 2.0, None, True, None, 0.0),
+        ('pac_4250', 'flexible', 2.0, None, True, None, 0.0),
+        ('pac_4450', 'flexible', 2.0, None, True, None, 0.0),
+        ('combustible_-20', 'flexible', 2.0, None, True, None, 0.0),
+        ('combustible_+20', 'flexible', 2.0, None, True, None, 0.0),
+        ('combustible_+40', 'flexible', 2.0, None, True, None, 0.0),
+        ('demanda_-20', 'flexible', 2.0, None, True, None, 0.0),
+        ('demanda_-10', 'flexible', 2.0, None, True, None, 0.0),
+        ('demanda_+10', 'flexible', 2.0, None, True, None, 0.0),
+        ('demanda_+20', 'flexible', 2.0, None, True, None, 0.0),
     ],
     'prioridad2': [
-        ('base', 'base', 2.0, 'base_borde_base', True),
-        ('base', 'flexible', 2.0, 'base_sin_interchange', False),
-        ('tarifas_-10', 'flexible', 2.0, None, True),
-        ('tarifas_+10', 'flexible', 2.0, None, True),
+        ('base', 'base', 2.0, 'base_borde_base', True, None, 0.0),
+        ('base', 'flexible', 2.0, 'base_sin_interchange', False, None, 0.0),
+        ('tarifas_-10', 'flexible', 2.0, None, True, None, 0.0),
+        ('tarifas_+10', 'flexible', 2.0, None, True, None, 0.0),
     ],
     'prioridad3': [
-        ('base', 'flexible', 1.0, 'base_ttr1', True),
-        ('base', 'flexible', 3.0, 'base_ttr3', True),
+        ('base', 'flexible', 1.0, 'base_ttr1', True, None, 0.0),
+        ('base', 'flexible', 3.0, 'base_ttr3', True, None, 0.0),
+    ],
+    # Realismo de los cambios de operador solicitado en el feedback final.
+    # Cada tupla agrega (máximo global de interchanges, fracción mínima de horas con la filial oficial).
+    'operadores': [
+        ('base', 'flexible', 2.0, 'operadores_max20', True, 20, 0.0),
+        ('base', 'flexible', 2.0, 'operadores_max10', True, 10, 0.0),
+        ('base', 'flexible', 2.0, 'operadores_base40', True, None, 0.40),
+        ('base', 'flexible', 2.0, 'operadores_base50', True, None, 0.50),
+        ('base', 'flexible', 2.0, 'operadores_base80', True, None, 0.80),
+        ('base', 'flexible', 2.0, 'operadores_base100', True, None, 1.00),
+        ('base', 'flexible', 2.0, 'operadores_max20_base40', True, 20, 0.40),
+        ('base', 'flexible', 2.0, 'operadores_max20_base80', True, 20, 0.80),
     ],
 }
 
@@ -76,7 +88,7 @@ def resultado_validado(etiqueta):
 def asegurar_escenarios(grupos, recrear=False):
     """Crea solo los datos derivados requeridos, o los regenera si se solicita expresamente."""
     requeridos = {escenario for grupo in grupos
-                  for escenario, _borde, _ttr, _etiqueta, _interchange in GRUPOS[grupo]}
+                  for escenario, _borde, _ttr, _etiqueta, _interchange, _max_inter, _share in GRUPOS[grupo]}
     for nombre in sorted(requeridos):
         ruta = os.path.join('data', 'escenarios', nombre)
         if recrear or not os.path.isdir(ruta):
@@ -96,14 +108,15 @@ def main():
     fallos = []
     inicio = time.time()
     for grupo in grupos:
-        for escenario, borde, ttr, etiqueta, interchange in GRUPOS[grupo]:
+        for escenario, borde, ttr, etiqueta, interchange, max_interchanges, min_share_base in GRUPOS[grupo]:
             nombre = etiqueta_de(escenario, borde, ttr, etiqueta)
             if not a.repetir and resultado_validado(nombre):
                 print(f'[skip] {nombre}: resultado validado existente', flush=True)
                 continue
             print(f'[run] {nombre}', flush=True)
             try:
-                evaluar(escenario, borde=borde, ttr=ttr, etiqueta=etiqueta, interchange=interchange)
+                evaluar(escenario, borde=borde, ttr=ttr, etiqueta=etiqueta, interchange=interchange,
+                        max_interchanges=max_interchanges, min_share_base=min_share_base)
             except Exception as exc:  # registra el escenario fallido y permite continuar la bateria
                 fallos.append((nombre, str(exc)))
                 print(f'[fallo] {nombre}: {exc}', flush=True)

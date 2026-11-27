@@ -1,0 +1,42 @@
+
+Gurobi 12.0.3 (mac64[arm]) logging started Thu Nov 26 23:30:35 2026
+
+Set parameter LogFile to value "data/results/sensibilidad/operadores_max20_base80_reopt/logs/gurobi_ventana_120-132h.log"
+Set parameter SoftMemLimit to value 6
+Gurobi Optimizer version 12.0.3 build v12.0.3rc0 (mac64[arm] - Darwin 24.6.0 24G90)
+
+CPU model: Apple M1 Pro
+Thread count: 10 physical cores, 10 logical processors, using up to 10 threads
+
+Non-default parameters:
+TimeLimit  120
+SoftMemLimit  6
+FeasibilityTol  1e-05
+MIPFocus  1
+NodefileStart  0.5
+NoRelHeurTime  30
+LogToConsole  0
+
+Optimize a model with 282810 rows, 819209 columns and 3983304 nonzeros
+Model fingerprint: 0x08377472
+Variable types: 648180 continuous, 171029 integer (171029 binary)
+Coefficient statistics:
+  Matrix range     [3e-01, 2e+02]
+  Objective range  [4e+01, 7e+04]
+  Bounds range     [2e-01, 8e+02]
+  RHS range        [1e+00, 3e+02]
+
+Loaded user MIP start with objective 7.54778e+06
+
+Presolve removed 234886 rows and 510450 columns
+Presolve time: 2.10s
+Presolve removed 235798 rows and 512274 columns
+Presolve time: 1.37s
+
+Explored 0 nodes (0 simplex iterations) in 3.57 seconds (8.66 work units)
+Thread count was 1 (of 10 available processors)
+
+Solution count 1: 7.54778e+06 
+
+Optimal solution found (tolerance 1.00e-04)
+Best objective 7.547777777000e+06, best bound 7.547777777000e+06, gap 0.0000%

@@ -37,7 +37,8 @@ def _guardar_fila(resumen, fila):
     os.replace(temporal, resumen)
 
 
-def evaluar(escenario, corrida=CORRIDA_BASE, borde='flexible', ttr=2.0, etiqueta=None, interchange=True):
+def evaluar(escenario, corrida=CORRIDA_BASE, borde='flexible', ttr=2.0, etiqueta=None, interchange=True,
+            max_interchanges=None, min_share_base=0.0):
     """Evalua un escenario y devuelve la fila consolidada de resultados."""
     if borde not in ('flexible', 'base'):
         raise ValueError(f'borde desconocido: {borde}')
@@ -58,6 +59,8 @@ def evaluar(escenario, corrida=CORRIDA_BASE, borde='flexible', ttr=2.0, etiqueta
     gm.INTERCHANGE = interchange
     ws.CFG_VALIDADOR['interchanges'] = interchange
     ws.CFG_VALIDADOR['borde_operador_base'] = borde == 'base'
+    ws.CFG_VALIDADOR['max_interchanges'] = max_interchanges
+    ws.CFG_VALIDADOR['min_share_base'] = min_share_base
 
     etiqueta = etiqueta or (escenario + ('' if borde == 'flexible' else '_borde_base')
                              + ('' if ttr == 2.0 else f'_ttr{ttr:g}'))
@@ -69,27 +72,42 @@ def evaluar(escenario, corrida=CORRIDA_BASE, borde='flexible', ttr=2.0, etiqueta
         itinerario = {k: [{campo: valor for campo, valor in leg.items() if campo != 'op'} for leg in legs]
                       for k, legs in itinerario.items()}
     datos = gm.cargar_datos(ruta_raw)
-    multi, val = (ws.resolver_carga_interchange(itinerario, ttr, pasos=3) if interchange
+    multi, val = (ws.resolver_carga_interchange(itinerario, ttr, pasos=3,
+                                                max_interchanges=max_interchanges,
+                                                min_share_base=min_share_base) if interchange
                   else ws.resolver_carga(itinerario, ttr))
     if not val['ok']:
         raise RuntimeError(f'La solucion no es factible: {val["violaciones"][:5]}')
     info = {'modelo': 'Evaluacion con los mismos vuelos (sensibilidad)', 'estado': 'Vuelos fijos',
             'corrida_start': os.path.basename(corrida), 'tiempo_limite_s': None, 'aviones_libres': 'ninguno',
-            'escenario': escenario, 'borde': borde, 'ttr_h': ttr, 'interchange': interchange}
+            'escenario': escenario, 'borde': borde, 'ttr_h': ttr, 'interchange': interchange,
+            'max_interchanges': max_interchanges, 'min_share_base': min_share_base}
     kpis = ws.exportar(salida, itinerario, multi, val, datos, info, ttr)
     fila = {'etiqueta': etiqueta, 'escenario': escenario, 'borde': borde, 'ttr_h': ttr,
             'interchange': interchange,
+            'max_interchanges': max_interchanges, 'min_share_base_pct': round(100 * min_share_base, 2),
             'margen_usd': round(kpis['margen_usd']), 'ingresos_usd': round(kpis['ingresos_usd']),
             'costo_vuelos_usd': round(kpis['costo_vuelos_usd']),
             'costo_handling_usd': round(kpis['costo_handling_usd']),
             'toneladas': round(kpis['toneladas'], 1), 'pct_demanda': round(kpis['pct_demanda'], 2),
             'vuelos_vacios': kpis['vuelos_vacios'], 'interchanges': kpis.get('interchanges'),
             'vuelos_otra_filial': kpis.get('vuelos_otra_filial'),
+            'aviones_usados': kpis.get('aviones_usados'),
+            'vuelos_pac': kpis.get('vuelos_por_operador', {}).get('PAC', 0),
+            'pct_vuelos_pac': round(100 * kpis.get('vuelos_por_operador', {}).get('PAC', 0)
+                                    / kpis['vuelos'], 2) if kpis.get('vuelos') else 0.0,
+            'horas_pac': round(kpis.get('horas_por_operador', {}).get('PAC', 0.0), 2),
+            'pct_horas_pac': round(100 * kpis.get('horas_por_operador', {}).get('PAC', 0.0)
+                                   / kpis['horas_bloque'], 2) if kpis.get('horas_bloque') else 0.0,
+            'pct_horas_operador_base': round(kpis.get('pct_horas_operador_base', 100.0), 2),
+            'min_pct_horas_operador_base': round(kpis.get('min_pct_horas_operador_base', 100.0), 2),
             'factor_ocupacion_pct': round(kpis['factor_ocupacion_pct'], 2),
             'minutos': round((time.time() - t0) / 60, 1)}
     _guardar_fila(os.path.join('data', 'results', 'sensibilidad', 'resumen.csv'), fila)
     print(f'{etiqueta}: margen validado {fila["margen_usd"]:,} USD | demanda {fila["pct_demanda"]} % | '
-          f'{fila["interchanges"]} interchanges | {fila["minutos"]} min | resultados en {salida}', flush=True)
+          f'{fila["interchanges"]} interchanges | PAC {fila["pct_horas_pac"]:.1f}% de horas | '
+          f'oficial mín. {fila["min_pct_horas_operador_base"]:.1f}% | {fila["minutos"]} min | '
+          f'resultados en {salida}', flush=True)
     return fila
 
 
@@ -101,9 +119,14 @@ def main():
     ap.add_argument('--ttr', type=float, default=2.0, help='tiempo minimo de transbordo (h)')
     ap.add_argument('--etiqueta', default=None, help='nombre de la fila y de la carpeta de salida')
     ap.add_argument('--sin-interchange', action='store_true', help='cada avion conserva su operador base')
+    ap.add_argument('--max-interchanges', type=int, default=None,
+                    help='máximo global de cambios de operador durante la semana')
+    ap.add_argument('--min-share-base', type=float, default=0.0,
+                    help='fracción mínima de horas bloque de cada avión con su operador oficial (0 a 1)')
     a = ap.parse_args()
     try:
-        evaluar(a.escenario, a.corrida, a.borde, a.ttr, a.etiqueta, not a.sin_interchange)
+        evaluar(a.escenario, a.corrida, a.borde, a.ttr, a.etiqueta, not a.sin_interchange,
+                a.max_interchanges, a.min_share_base)
     except (FileNotFoundError, RuntimeError, ValueError) as exc:
         sys.exit(f'[!] {exc}')
 

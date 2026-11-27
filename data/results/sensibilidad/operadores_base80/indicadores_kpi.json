@@ -1,0 +1,178 @@
+{
+  "kpis": {
+    "margen_usd": 6633285.58799988,
+    "ingresos_usd": 19794064.999999866,
+    "costo_vuelos_usd": 12609855.731999988,
+    "costo_handling_usd": 550923.6799999973,
+    "costo_operacional_usd": 13160779.411999986,
+    "toneladas": 12810.19999999993,
+    "pct_demanda": 95.76216070747718,
+    "vuelos": 387,
+    "interchanges": 106,
+    "vuelos_otra_filial": 71,
+    "vuelos_por_operador": {
+      "AND": 99,
+      "BRA": 30,
+      "PAC": 116,
+      "SUR": 142
+    },
+    "horas_por_operador": {
+      "AND": 354.56,
+      "BRA": 147.67000000000002,
+      "PAC": 482.33000000000027,
+      "SUR": 502.7600000000001
+    },
+    "horas_operador_base": 1238.4399999999998,
+    "pct_horas_operador_base": 83.26654654008551,
+    "min_pct_horas_operador_base": 80.0,
+    "pct_horas_operador_base_por_avion": {
+      "AC-01": 80.09268795056641,
+      "AC-02": 80.14890646812471,
+      "AC-03": 80.19413465510118,
+      "AC-04": 80.21546608235187,
+      "AC-05": 80.26540284360188,
+      "AC-06": 80.03384094754652,
+      "AC-07": 100.0,
+      "AC-08": 80.1120782162871,
+      "AC-09": 80.10497375656087,
+      "AC-10": 80.70799775238805,
+      "AC-11": 80.0,
+      "AC-12": 80.037032750839,
+      "AC-13": 80.0388433318947,
+      "AC-15": 100.0,
+      "AC-16": 80.02031488065008,
+      "AC-17": 80.02444987775061,
+      "AC-19": 80.15960374243258
+    },
+    "aviones_usados": 17,
+    "horas_bloque": 1487.32,
+    "ctk": 57451323.039999686,
+    "actk": 78697570.0,
+    "factor_ocupacion_pct": 73.00266455495345,
+    "factor_ocupacion_tramos_pct": 70.16538157374421,
+    "costo_usd_por_tkm": 0.2290770467172179,
+    "costo_usd_por_tonelada": 1027.3672083183758,
+    "vuelos_vacios": 76,
+    "pct_vuelos_vacios": 19.638242894056848,
+    "frecuencias_cumplidas_num": 25,
+    "frecuencias_exigidas_num": 25,
+    "frecuencias_cumplidas": "25/25",
+    "toneladas_directas": 11895.919999999931,
+    "pct_carga_directa": 92.86287489656677,
+    "toneladas_multitramos": 914.2799999999988,
+    "pct_carga_multitramos": 7.137125103433232,
+    "satisfaccion_demanda_diaria": [
+      {
+        "dia": 1,
+        "nombre": "Lunes",
+        "demanda_t": 1835.8000000000002,
+        "servida_t": 1747.8000000000002,
+        "satisfaccion_pct": 95.20644950430331
+      },
+      {
+        "dia": 2,
+        "nombre": "Martes",
+        "demanda_t": 2000.5000000000005,
+        "servida_t": 1916.4999999999618,
+        "satisfaccion_pct": 95.80104973756369
+      },
+      {
+        "dia": 3,
+        "nombre": "Miércoles",
+        "demanda_t": 2224.9000000000005,
+        "servida_t": 2125.0000000000005,
+        "satisfaccion_pct": 95.50991055777789
+      },
+      {
+        "dia": 4,
+        "nombre": "Jueves",
+        "demanda_t": 1545.9,
+        "servida_t": 1474.5999999999685,
+        "satisfaccion_pct": 95.38779998706052
+      },
+      {
+        "dia": 5,
+        "nombre": "Viernes",
+        "demanda_t": 2346.6,
+        "servida_t": 2254.6,
+        "satisfaccion_pct": 96.07943407483168
+      },
+      {
+        "dia": 6,
+        "nombre": "Sábado",
+        "demanda_t": 2005.1999999999998,
+        "servida_t": 1929.1,
+        "satisfaccion_pct": 96.20486734490326
+      },
+      {
+        "dia": 7,
+        "nombre": "Domingo",
+        "demanda_t": 1418.2,
+        "servida_t": 1362.6000000000004,
+        "satisfaccion_pct": 96.07953744182768
+      }
+    ],
+    "satisfaccion_diaria_media_pct": 95.75272123546686,
+    "variabilidad_diaria_pp": 0.3607253025989936,
+    "rango_satisfaccion_diaria_pp": 0.9984178405999558,
+    "factor_desvio_global": 1.0258421056407623,
+    "factor_desvio_multitramos": 1.253342322744203,
+    "commodities_sin_distancia_referencia": 0,
+    "flujo_through_t": 976.06,
+    "flujo_transferido_t": 409.6,
+    "conexiones_transferencia_usadas": 74,
+    "transferencias_entre_operadores": 42,
+    "ttr_h": 2.0
+  },
+  "validador_ok": true,
+  "violaciones": [],
+  "calidad_optimizacion": {
+    "metodo": "Evaluacion con los mismos vuelos (sensibilidad)",
+    "estado": "Vuelos fijos",
+    "objetivo_modelo": null,
+    "cota_modelo": null,
+    "gap_modelo": null,
+    "tiempo_gurobi_s": null,
+    "aviones_libres": "ninguno",
+    "gap_global_disponible": false,
+    "gap_global": null,
+    "nota": "La cota y el gap son los del modelo resuelto: sin transbordos dentro del MILP (warm_start_milp.py) o con los aviones no libres fijos (modelos con --libres). No son una cota del problema completo; el margen reportado es el validado después del paso final con transbordos."
+  },
+  "milp": {
+    "modelo": "Evaluacion con los mismos vuelos (sensibilidad)",
+    "estado": "Vuelos fijos",
+    "corrida_start": "RamaB_interchange_continua",
+    "tiempo_limite_s": null,
+    "aviones_libres": "ninguno",
+    "escenario": "base",
+    "borde": "flexible",
+    "ttr_h": 2.0,
+    "interchange": true,
+    "max_interchanges": null,
+    "min_share_base": 0.8
+  },
+  "modelo_carga": {
+    "ok": true,
+    "estado": "Optimal",
+    "objetivo_carga": 19243141.319999862,
+    "cota": 19243157.919999987,
+    "gap": 8.626450249664755e-07,
+    "tiempo_s": 10.657106876373291,
+    "estadisticas": {
+      "toneladas_entregadas": 12810.19999999992,
+      "toneladas_directas": 11895.919999999927,
+      "flujo_through_t": 976.06,
+      "flujo_transferido_t": 409.6,
+      "conexiones_transferencia_usadas": 74,
+      "transferencias_entre_operadores": 42
+    },
+    "tamano": {
+      "vuelos": 387,
+      "conexiones": 13480,
+      "commodities_con_camino": 205,
+      "variables": 669217,
+      "variables_enteras": 561,
+      "restricciones": 61171
+    }
+  }
+}

@@ -1,0 +1,94 @@
+
+Gurobi 12.0.3 (mac64[arm]) logging started Thu Nov 26 23:32:55 2026
+
+Set parameter LogFile to value "data/results/sensibilidad/operadores_max20_base80_reopt/logs/gurobi_ventana_132-144h.log"
+Set parameter SoftMemLimit to value 6
+Gurobi Optimizer version 12.0.3 build v12.0.3rc0 (mac64[arm] - Darwin 24.6.0 24G90)
+
+CPU model: Apple M1 Pro
+Thread count: 10 physical cores, 10 logical processors, using up to 10 threads
+
+Non-default parameters:
+TimeLimit  120
+SoftMemLimit  6
+FeasibilityTol  1e-05
+MIPFocus  1
+NodefileStart  0.5
+NoRelHeurTime  30
+LogToConsole  0
+
+Optimize a model with 289121 rows, 821633 columns and 4011918 nonzeros
+Model fingerprint: 0xfd860e3d
+Variable types: 647398 continuous, 174235 integer (174235 binary)
+Coefficient statistics:
+  Matrix range     [3e-01, 2e+02]
+  Objective range  [4e+01, 7e+04]
+  Bounds range     [2e-01, 8e+02]
+  RHS range        [1e+00, 3e+02]
+
+Loaded user MIP start with objective 7.54778e+06
+
+Presolve removed 238125 rows and 562961 columns (presolve time = 5s)...
+Presolve removed 253442 rows and 569758 columns
+Presolve time: 6.75s
+Presolved: 35679 rows, 251875 columns, 772447 nonzeros
+Variable types: 247122 continuous, 4753 integer (4753 binary)
+Performing another presolve...
+Presolve removed 2731 rows and 6958 columns
+Presolve time: 2.91s
+Starting NoRel heuristic
+Found phase-1 solution: relaxation 1.00011
+Found phase-1 solution: relaxation 0
+Transition to phase 2
+Elapsed time for NoRel heuristic: 5s (best bound 7.7278e+06)
+Elapsed time for NoRel heuristic: 11s (best bound 7.66623e+06)
+Elapsed time for NoRel heuristic: 19s (best bound 7.65016e+06)
+Elapsed time for NoRel heuristic: 27s (best bound 7.64884e+06)
+NoRel heuristic complete
+Deterministic concurrent LP optimizer: primal simplex, dual simplex, and barrier
+Showing barrier log only...
+
+Root barrier log...
+
+Ordering time: 2.44s
+
+Barrier statistics:
+ Dense cols : 172
+ AA' NZ     : 1.256e+06
+ Factor NZ  : 4.192e+07 (roughly 450 MB of memory)
+ Factor Ops : 1.366e+11 (less than 1 second per iteration)
+ Threads    : 8
+
+                  Objective                Residual
+Iter       Primal          Dual         Primal    Dual     Compl     Time
+   0  -4.28956251e+09  4.50291677e+10  1.84e+04 3.10e+03  1.86e+06    45s
+   1  -2.70359368e+09  4.23238573e+10  1.16e+04 1.16e+04  1.17e+06    46s
+
+Barrier performed 1 iterations in 45.90 seconds (43.94 work units)
+Barrier solve interrupted - model solved by another algorithm
+
+Concurrent spin time: 0.02s
+
+Solved with dual simplex
+
+Root simplex log...
+
+Iteration    Objective       Primal Inf.    Dual Inf.      Time
+   14841    7.6488385e+06   0.000000e+00   0.000000e+00     46s
+Extra simplex iterations after uncrush: 259
+
+Root relaxation: objective 7.648838e+06, 14841 iterations, 4.30 seconds (6.06 work units)
+Total elapsed time = 46.04s (DegenMoves)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0 infeasible    0      7547777.78 7547777.78 -0.00%     -   46s
+
+Explored 1 nodes (16187 simplex iterations) in 46.47 seconds (41.07 work units)
+Thread count was 10 (of 10 available processors)
+
+Solution count 1: 7.54778e+06 
+
+Optimal solution found (tolerance 1.00e-04)
+Best objective 7.547777777000e+06, best bound 7.547777777000e+06, gap 0.0000%

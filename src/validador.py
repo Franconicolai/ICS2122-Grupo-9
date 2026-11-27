@@ -97,7 +97,8 @@ def validar(solucion: Dict[str, Any], config: Optional[Dict[str, Any]] = None,
     """
     cfg = {'ciclico': True, 'tat_variable': True, 'min_ton_escala': True, 'mantenimiento': True, 'frecuencias': True,
            'demanda_diaria': False, 'dist_frecuencias': False, 'transferencias': True,
-           'interchanges': True, 'borde_operador_base': False}
+           'interchanges': True, 'borde_operador_base': False,
+           'max_interchanges': None, 'min_share_base': 0.0}
     cfg.update(config or {})
     ruta_raw = ruta_raw or os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'data', 'raw data')
     R = _cargar_raw(ruta_raw)
@@ -170,6 +171,8 @@ def validar(solucion: Dict[str, Any], config: Optional[Dict[str, Any]] = None,
     costo_vuelos = 0.0
     freq_real = {}
     n_interchanges = 0
+    horas_base_por_avion = {}
+    horas_totales_por_avion = {}
     for k in aviones:
         legs = it.get(k, [])
         if not legs:
@@ -200,6 +203,15 @@ def validar(solucion: Dict[str, Any], config: Optional[Dict[str, Any]] = None,
                 if not R['soporte'].get((aeropuerto, op), False):
                     viol.append(f"{k}: interchange {de}->{a} en {aeropuerto} sin habilitación de {op}")
         n_interchanges += len(cambios)
+        horas_k = sum(max(0.0, float(l['t_arr']) - float(l['t_dep'])) for l in legs)
+        horas_base_k = sum(max(0.0, float(l['t_arr']) - float(l['t_dep']))
+                           for l, op in zip(legs, ops_k) if op == base)
+        horas_totales_por_avion[k] = horas_k
+        horas_base_por_avion[k] = horas_base_k
+        share_base_k = horas_base_k / horas_k if horas_k else 1.0
+        if share_base_k + TOL < float(cfg.get('min_share_base') or 0.0):
+            viol.append(f"{k}: opera {100 * share_base_k:.2f}% de sus horas con {base}; "
+                        f"mínimo {100 * float(cfg['min_share_base']):.2f}%")
         for l, op in zip(legs, ops_k):
             o, d = l['tramo']
             if (o, d) not in R['block']:
@@ -342,6 +354,9 @@ def validar(solucion: Dict[str, Any], config: Optional[Dict[str, Any]] = None,
             if od in exig and n > -(-exig[od] // 7):
                 viol.append(f"distribución: {od} tiene {n} salidas el día {dia} (tope {-(-exig[od] // 7)})")
 
+    if cfg.get('max_interchanges') is not None and n_interchanges > int(cfg['max_interchanges']):
+        viol.append(f"interchanges: {n_interchanges} > máximo {int(cfg['max_interchanges'])}")
+
     # KPI económicos y operacionales, calculados desde la misma solución que se valida.
     # CTK/ACTK es el factor de ocupación estándar; el promedio simple por tramo queda
     # separado para evitar confundir toneladas entregadas con carga efectivamente volada.
@@ -353,6 +368,16 @@ def validar(solucion: Dict[str, Any], config: Optional[Dict[str, Any]] = None,
                         for legs in it.values() for l in legs)
     aviones_usados = sum(bool(legs) for legs in it.values())
     costo_total = costo_vuelos + handling
+    vuelos_por_operador = {o: 0 for o in sorted(filiales)}
+    horas_por_operador = {o: 0.0 for o in sorted(filiales)}
+    for k in aviones:
+        for l in it.get(k, []):
+            op = op_vuelo(k, l)
+            vuelos_por_operador[op] += 1
+            horas_por_operador[op] += max(0.0, float(l['t_arr']) - float(l['t_dep']))
+    horas_operador_base = sum(horas_base_por_avion.values())
+    pct_base_por_avion = {k: 100.0 * horas_base_por_avion[k] / horas_totales_por_avion[k]
+                          for k in horas_totales_por_avion if horas_totales_por_avion[k] > TOL}
 
     carga_total_tramos = 0.0
     capacidad_total_tramos = 0.0
@@ -436,6 +461,12 @@ def validar(solucion: Dict[str, Any], config: Optional[Dict[str, Any]] = None,
         'vuelos': vuelos,
         'interchanges': n_interchanges,
         'vuelos_otra_filial': sum(op_vuelo(k, l) != R['op'][k] for k in aviones for l in it.get(k, [])),
+        'vuelos_por_operador': vuelos_por_operador,
+        'horas_por_operador': horas_por_operador,
+        'horas_operador_base': horas_operador_base,
+        'pct_horas_operador_base': 100.0 * horas_operador_base / horas_bloque if horas_bloque else 100.0,
+        'min_pct_horas_operador_base': min(pct_base_por_avion.values()) if pct_base_por_avion else 100.0,
+        'pct_horas_operador_base_por_avion': pct_base_por_avion,
         'aviones_usados': aviones_usados,
         'horas_bloque': horas_bloque,
         'ctk': ctk,
