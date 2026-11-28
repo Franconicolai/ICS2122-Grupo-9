@@ -51,7 +51,9 @@ CFG_VALIDADOR = {'ciclico': True, 'tat_variable': True, 'min_ton_escala': True, 
                  'frecuencias': True, 'demanda_diaria': True, 'dist_frecuencias': False, 'transferencias': True,
                  # interchanges: por defecto basta volver al operador base en tierra en el borde de la semana
                  # (docs/README_interchanges.md); BORDE=base exige que el primer y el último vuelo sean de esa filial
-                 'borde_operador_base': os.environ.get('BORDE', 'flexible') == 'base'}
+                 'borde_operador_base': os.environ.get('BORDE', 'flexible') == 'base',
+                 # políticas operacionales opcionales para la sensibilidad de interchanges
+                 'max_interchanges': None, 'min_share_base': 0.0}
 ESTADOS = {GRB.OPTIMAL: 'Optimo', GRB.TIME_LIMIT: 'Limite de tiempo', GRB.INTERRUPTED: 'Interrumpido (Ctrl+C)',
            GRB.MEM_LIMIT: 'Limite de memoria', GRB.INFEASIBLE: 'Infactible', GRB.SUBOPTIMAL: 'Suboptimo'}
 
@@ -83,13 +85,19 @@ def resolver_carga(itinerario, ttr_h):
 _DATOS_OPERADORES = {}
 
 
-def resolver_carga_interchange(itinerario, ttr_h, pasos=3):
+def resolver_carga_interchange(itinerario, ttr_h, pasos=3, max_interchanges=None, min_share_base=None):
     """Filiales y carga para vuelos fijos (docs/README_interchanges.md), con la alternancia de
     reasignar_operadores.py: carga con las filiales que trae el itinerario ('op'; sin él, el operador base) ->
     filiales con esa carga (src/asignar_operadores.py) -> carga -> ... hasta `pasos` resoluciones de carga o hasta
     que el margen deja de subir. Si la carga de un paso impide toda asignación de filiales (un transbordo en un
     aeropuerto sin las filiales que necesita el tramo), asigna sin carga. Devuelve la mejor solución validada; si
     no hay ninguna, una validación fallida."""
+    if max_interchanges is None:
+        max_interchanges = CFG_VALIDADOR.get('max_interchanges')
+    if min_share_base is None:
+        min_share_base = float(CFG_VALIDADOR.get('min_share_base') or 0.0)
+    cfg = dict(CFG_VALIDADOR, ttr_h=ttr_h, max_interchanges=max_interchanges,
+               min_share_base=min_share_base)
     if gm.RAW not in _DATOS_OPERADORES:
         _DATOS_OPERADORES[gm.RAW] = cargar_datos_operadores(gm.RAW)
     D = _DATOS_OPERADORES[gm.RAW]
@@ -97,17 +105,21 @@ def resolver_carga_interchange(itinerario, ttr_h, pasos=3):
     for paso in range(pasos):
         if paso:
             try:
-                it_op, _ = asignar_operadores(solucion, D, borde_base=CFG_VALIDADOR['borde_operador_base'])
+                it_op, _ = asignar_operadores(solucion, D, borde_base=CFG_VALIDADOR['borde_operador_base'],
+                                              max_interchanges=max_interchanges,
+                                              min_share_base=min_share_base)
             except ValueError:
                 try:
                     it_op, _ = asignar_operadores(dict(solucion, cargas=[], transferencias=[]), D,
-                                                  borde_base=CFG_VALIDADOR['borde_operador_base'])
+                                                  borde_base=CFG_VALIDADOR['borde_operador_base'],
+                                                  max_interchanges=max_interchanges,
+                                                  min_share_base=min_share_base)
                 except ValueError:
                     break
         multi = asignar_carga_multitramos(it_op, ruta_raw=gm.RAW, ttr_h=ttr_h, tlim=600, gap=GAP_CARGA)
         if not multi['ok']:
             raise RuntimeError(f"El submodelo de carga no encontró solución: {multi['estado']}")
-        val = validar(multi['solucion'], dict(CFG_VALIDADOR, ttr_h=ttr_h), ruta_raw=gm.RAW)
+        val = validar(multi['solucion'], cfg, ruta_raw=gm.RAW)
         if val['ok']:
             if mejor is not None and val['margen'] <= mejor[1]['margen'] + 1:
                 break

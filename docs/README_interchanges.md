@@ -130,3 +130,42 @@ python -u busqueda_por_avion.py --modelo continuo --interchange --corrida data/r
 - La búsqueda usa el borde flexible por defecto (`--borde base` para el estricto). La relajación de los modelos
   no impone ningún borde.
 - El MILP integrado (`warm_start_milp.py`) no está probado con interchanges.
+
+## Políticas operacionales para limitar los interchanges
+
+La sensibilidad final agrega dos reglas opcionales que se comprueban también en `src/validador.py`:
+
+1. `max_interchanges`: máximo global de cambios de operador durante la semana. Usa la misma definición del KPI
+   `interchanges`, incluidos los cambios entre la filial base y el primer/último vuelo cuando el borde es flexible.
+2. `min_share_base`: fracción mínima de horas bloque que **cada avión utilizado** debe operar con su filial oficial.
+   Se mide por horas y por avión, no por número de vuelos ni como promedio de flota.
+
+`src/asignar_operadores.py` resuelve exactamente los vuelos fijos bajo ambas reglas. Primero calcula para cada avión
+la frontera no dominada entre costo, cantidad de cambios y horas con la filial oficial; después combina las
+fronteras con una mochila para respetar el presupuesto global de cambios. La carga se vuelve a optimizar y el
+validador comprueba las reglas de manera independiente.
+
+La batería reproducible es:
+
+```bash
+python ejecutar_sensibilidad.py --grupo operadores
+python analizar_sensibilidad_operadores.py
+```
+
+Incluye máximos de 20 y 10 cambios, permanencia oficial de 40 %, 50 %, 80 % y 100 %, y políticas combinadas de máximo
+20 cambios con al menos 40 % u 80 % de horas oficiales por avión. Para reoptimizar también los vuelos, `busqueda_por_avion.py`
+acepta `--max-interchanges` y `--min-share-base`; las propuestas del vecindario siempre se aceptan por su margen
+validado bajo esas políticas.
+
+La corrida usada para comparar vuelos fijos y vuelos reoptimizados bajo la política combinada es reproducible con:
+
+```bash
+python -u busqueda_por_avion.py --modelo continuo --interchange \
+  --corrida data/results/sensibilidad/operadores_max20_base80 \
+  --vecindario ventana,avion --ventana-h 12 --ventana-paso 6 \
+  --desplazar 2 --desplazar-aviones 10 --desplazar-presupuesto 60 \
+  --tiempo 120 --norel 30 --saltar-sin-cambios --umbral-aceptar 100 \
+  --orden uso --memoria 6 --horas 1.5 --max-interchanges 20 \
+  --min-share-base 0.8 \
+  --salida data/results/sensibilidad/operadores_max20_base80_reopt
+```

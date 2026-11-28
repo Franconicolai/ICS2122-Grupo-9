@@ -34,12 +34,19 @@ def main():
                          "operador base en el aeropuerto del borde de la semana")
     ap.add_argument('--ttr', type=float, default=None, help='TTR_H (h); por defecto el de la corrida')
     ap.add_argument('--iteraciones', type=int, default=5)
+    ap.add_argument('--max-interchanges', type=int, default=None,
+                    help='máximo global de cambios de operador durante la semana')
+    ap.add_argument('--min-share-base', type=float, default=0.0,
+                    help='fracción mínima de horas bloque de cada avión con su operador oficial (0 a 1)')
     args = ap.parse_args()
     salida = args.salida or args.corrida.rstrip('/\\') + '_interchange'
     kpi = json.load(open(os.path.join(args.corrida, 'indicadores_kpi.json'), encoding='utf-8'))
     ttr = args.ttr if args.ttr is not None else float(kpi.get('kpis', kpi).get('ttr_h', 2.0))
     borde_base = args.borde == 'base'
-    cfg = dict(ws.CFG_VALIDADOR, ttr_h=ttr, borde_operador_base=borde_base)
+    cfg = dict(ws.CFG_VALIDADOR, ttr_h=ttr, borde_operador_base=borde_base,
+               max_interchanges=args.max_interchanges, min_share_base=args.min_share_base)
+    ws.CFG_VALIDADOR.update(borde_operador_base=borde_base, max_interchanges=args.max_interchanges,
+                            min_share_base=args.min_share_base)
 
     itinerario = ws.leer_itinerario(args.corrida)
     multi, val = ws.resolver_carga(itinerario, ttr)
@@ -50,7 +57,9 @@ def main():
     D = cargar_datos_operadores(gm.RAW)
     resumen = None
     for i in range(1, args.iteraciones + 1):
-        it_nuevo, res = asignar_operadores(multi['solucion'], D, borde_base=borde_base)
+        it_nuevo, res = asignar_operadores(multi['solucion'], D, borde_base=borde_base,
+                                           max_interchanges=args.max_interchanges,
+                                           min_share_base=args.min_share_base)
         m_nuevo, _ = ws.resolver_carga(it_nuevo, ttr)
         v_nuevo = ws.validar(m_nuevo['solucion'], cfg, ruta_raw=gm.RAW)
         print(f'  iteración {i}: filiales -{res["ahorro_usd"]:,.0f} USD de costo | {res["interchanges"]} interchanges, '
@@ -66,6 +75,7 @@ def main():
     info = {'modelo': f'Interchanges con vuelos fijos (programación dinámica por avión, borde {args.borde})',
             'corrida_start': args.corrida, 'estado': 'Óptimo para los vuelos fijos', 'aviones_libres': 'ninguno',
             'tiempo_limite_s': None, 'ttr_h': ttr, 'margen_corrida_usd': inicial, 'borde': args.borde,
+            'max_interchanges': args.max_interchanges, 'min_share_base': args.min_share_base,
             'interchanges': resumen['por_avion']}
     datos = gm.cargar_datos()
     ws.exportar(salida, itinerario, multi, val, datos, info, ttr)

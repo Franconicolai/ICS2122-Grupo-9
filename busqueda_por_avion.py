@@ -355,7 +355,10 @@ def exportar_mejor(salida, itinerario, multi, val, datos, dt, ttr, origen, histo
     red = f'modelo integrado espacio-tiempo (DT {dt:g} h)' if dt else 'MILP continuo con transbordos (sin grilla)'
     info = {'modelo': f'Búsqueda por vecindarios (aviones o ventanas de tiempo), {red}',
             'corrida_start': origen, 'estado': 'Búsqueda local', 'aviones_libres': 'por vecindarios',
-            'tiempo_limite_s': None, 'dt_h': dt or None, 'ttr_h': ttr, 'pasos_aceptados': historial}
+            'tiempo_limite_s': None, 'dt_h': dt or None, 'ttr_h': ttr,
+            'max_interchanges': ws.CFG_VALIDADOR.get('max_interchanges'),
+            'min_share_base': ws.CFG_VALIDADOR.get('min_share_base', 0.0),
+            'pasos_aceptados': historial}
     kpis = ws.exportar(salida, itinerario, multi, val, datos, info, ttr)
     ruta_meta = os.path.join(salida, 'metadata.json')
     meta = json.load(open(ruta_meta, encoding='utf-8'))
@@ -440,6 +443,10 @@ def main():
     ap.add_argument('--borde', choices=('base', 'flexible'), default=None,
                     help='borde de la semana con interchanges: flexible (por defecto) basta volver al operador base '
                          'en tierra; base exige que el primer y el último vuelo sean del operador base')
+    ap.add_argument('--max-interchanges', type=int, default=None,
+                    help='máximo global de cambios de operador; se exige al validar cada candidato')
+    ap.add_argument('--min-share-base', type=float, default=0.0,
+                    help='fracción mínima de horas bloque de cada avión con su operador oficial (0 a 1)')
     ap.add_argument('--hilos', type=int, default=0, help='Threads de Gurobi (0 = todos)')
     ap.add_argument('--memoria', type=float, default=6, help='GB máximos para Gurobi por avión. Por defecto 6')
     ap.add_argument('--salida', default=None, help='carpeta de salida (por defecto data/results/Busqueda_por_avion_dt<DT>)')
@@ -459,6 +466,8 @@ def main():
     gm.INTERCHANGE = gm.INTERCHANGE or args.interchange or args.exacto
     if args.borde:
         ws.CFG_VALIDADOR['borde_operador_base'] = args.borde == 'base'
+    ws.CFG_VALIDADOR['max_interchanges'] = args.max_interchanges
+    ws.CFG_VALIDADOR['min_share_base'] = args.min_share_base
     datos = gm.cargar_datos(s_max=args.smax) if continuo else gm.cargar_datos()
     datos['borde_base'] = ws.CFG_VALIDADOR['borde_operador_base']
     datos['filiales_exactas'] = args.exacto and continuo
@@ -487,7 +496,10 @@ def main():
         sys.exit(f'la solución de partida no pasa el validador: {val["violaciones"][:5]}')
     margen0 = mejor = val['margen']
     inter = (f' | interchanges{" (filiales exactas)" if datos["filiales_exactas"] else ""}, borde '
-             f'{"base" if ws.CFG_VALIDADOR["borde_operador_base"] else "flexible"}' if gm.INTERCHANGE else '')
+             f'{"base" if ws.CFG_VALIDADOR["borde_operador_base"] else "flexible"}, '
+             f'máx. cambios {args.max_interchanges if args.max_interchanges is not None else "sin límite"}, '
+             f'operador oficial ≥ {100 * args.min_share_base:g}%'
+             if gm.INTERCHANGE else '')
     print(f'[inicio] {os.path.basename(corrida)} | {"tiempo continuo" if continuo else f"DT = {dt:g} h"} | TTR_H = {ttr:g} h{inter} | margen validado {mejor:,.0f} USD | '
           f'{len(aviones)} aviones x {args.vueltas} vuelta(s) x {args.tiempo:,.0f} s | salida {args.salida}', flush=True)
 
