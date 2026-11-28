@@ -20,7 +20,7 @@ Toma el miércoles de la semana original como un horizonte cíclico de 24 h, con
 | + interchanges | 678.263 | `resultados/heuristica_dt2_interchange/` |
 | LNS, 6 h (14 mejoras; 46 de 119 vecindarios con óptimo demostrado) | **879.369** | `resultados/lns/` |
 | MILP exacto en tiempo continuo | sin memoria tras 31 min de presolve (4,5 M de columnas, 3,3 M de binarias) | `resultados/milp_exacto/gurobi.log` |
-| Cota optimista | pendiente | `resultados/cota_optimista_dt<DT>/` |
+| Cota optimista (relajación lineal, DT = 1 h, PDHG) | **1.017.395**: el LNS pierde a lo más 13,6 % | `resultados/cota_optimista_dt1_pdhg/` |
 
 El LNS sube 30 % sobre la heurística con interchanges. En horizontes cortos, la heurística sola deja mucho margen
 sin capturar.

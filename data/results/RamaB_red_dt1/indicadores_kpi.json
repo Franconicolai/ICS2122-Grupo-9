@@ -1,0 +1,182 @@
+{
+  "kpis": {
+    "margen_usd": 6407940.8659999,
+    "ingresos_usd": 18327121.399999894,
+    "costo_vuelos_usd": 11412649.683999997,
+    "costo_handling_usd": 506530.849999998,
+    "costo_operacional_usd": 11919180.533999994,
+    "toneladas": 11793.669999999946,
+    "pct_demanda": 88.16312952732618,
+    "vuelos": 345,
+    "aviones_usados": 17,
+    "horas_bloque": 1326.8399999999997,
+    "ctk": 51024781.19999981,
+    "actk": 68713926.0,
+    "factor_ocupacion_pct": 74.25682706588445,
+    "factor_ocupacion_tramos_pct": 71.45512465373932,
+    "costo_usd_por_tkm": 0.23359591660532272,
+    "costo_usd_por_tonelada": 1010.6421948384218,
+    "vuelos_vacios": 62,
+    "pct_vuelos_vacios": 17.971014492753625,
+    "frecuencias_cumplidas_num": 25,
+    "frecuencias_exigidas_num": 25,
+    "frecuencias_cumplidas": "25/25",
+    "toneladas_directas": 11036.289999999944,
+    "pct_carga_directa": 93.57808044484877,
+    "toneladas_multitramos": 757.380000000001,
+    "pct_carga_multitramos": 6.421919555151234,
+    "satisfaccion_demanda_diaria": [
+      {
+        "dia": 1,
+        "nombre": "Lunes",
+        "demanda_t": 1835.8000000000002,
+        "servida_t": 1664.48,
+        "satisfaccion_pct": 90.66782873951409
+      },
+      {
+        "dia": 2,
+        "nombre": "Martes",
+        "demanda_t": 2000.5000000000005,
+        "servida_t": 1823.6000000000004,
+        "satisfaccion_pct": 91.15721069732567
+      },
+      {
+        "dia": 3,
+        "nombre": "Miércoles",
+        "demanda_t": 2224.9000000000005,
+        "servida_t": 1903.499999999948,
+        "satisfaccion_pct": 85.55440693963537
+      },
+      {
+        "dia": 4,
+        "nombre": "Jueves",
+        "demanda_t": 1545.9,
+        "servida_t": 1417.6,
+        "satisfaccion_pct": 91.70062746620091
+      },
+      {
+        "dia": 5,
+        "nombre": "Viernes",
+        "demanda_t": 2346.6,
+        "servida_t": 1978.8899999999999,
+        "satisfaccion_pct": 84.33009460496037
+      },
+      {
+        "dia": 6,
+        "nombre": "Sábado",
+        "demanda_t": 2005.1999999999998,
+        "servida_t": 1769.8999999999999,
+        "satisfaccion_pct": 88.2655096748454
+      },
+      {
+        "dia": 7,
+        "nombre": "Domingo",
+        "demanda_t": 1418.2,
+        "servida_t": 1235.7000000000003,
+        "satisfaccion_pct": 87.13157523621494
+      }
+    ],
+    "satisfaccion_diaria_media_pct": 88.40103619409955,
+    "variabilidad_diaria_pp": 2.67068506445917,
+    "rango_satisfaccion_diaria_pp": 7.370532861240548,
+    "factor_desvio_global": 1.012722757681589,
+    "factor_desvio_multitramos": 1.1380046940858073,
+    "commodities_sin_distancia_referencia": 0,
+    "flujo_through_t": 875.0899999999997,
+    "flujo_transferido_t": 228.88999999999987,
+    "conexiones_transferencia_usadas": 45,
+    "transferencias_entre_operadores": 29,
+    "ttr_h": 2.0
+  },
+  "validador_ok": true,
+  "violaciones": [],
+  "calidad_optimizacion": {
+    "metodo": "Búsqueda por vecindarios (aviones o ventanas de tiempo), modelo integrado espacio-tiempo (DT 1 h)",
+    "estado": "Búsqueda local",
+    "objetivo_modelo": null,
+    "cota_modelo": null,
+    "gap_modelo": null,
+    "tiempo_gurobi_s": null,
+    "aviones_libres": "por vecindarios",
+    "gap_global_disponible": false,
+    "gap_global": null,
+    "nota": "La cota y el gap son los del modelo resuelto: sin transbordos dentro del MILP (warm_start_milp.py) o con los aviones no libres fijos (modelos con --libres). No son una cota del problema completo; el margen reportado es el validado después del paso final con transbordos."
+  },
+  "milp": {
+    "modelo": "Búsqueda por vecindarios (aviones o ventanas de tiempo), modelo integrado espacio-tiempo (DT 1 h)",
+    "corrida_start": "Heuristica_dt1_iter3_AND",
+    "estado": "Búsqueda local",
+    "aviones_libres": "por vecindarios",
+    "tiempo_limite_s": null,
+    "dt_h": 1.0,
+    "ttr_h": 2.0,
+    "pasos_aceptados": [
+      {
+        "vuelta": 1,
+        "avion": "AC-05",
+        "margen": 6375499.5560000045,
+        "mejora": 30371.136999819428
+      },
+      {
+        "vuelta": 1,
+        "avion": "AC-19",
+        "margen": 6383427.292000005,
+        "mejora": 7927.736000000499
+      },
+      {
+        "vuelta": 1,
+        "avion": "AC-12",
+        "margen": 6384917.441000006,
+        "mejora": 1490.14900000114
+      },
+      {
+        "vuelta": 1,
+        "avion": "AC-15",
+        "margen": 6400472.879000007,
+        "mejora": 15555.438000001013
+      },
+      {
+        "vuelta": 1,
+        "avion": "AC-01",
+        "margen": 6401430.815999888,
+        "mejora": 957.9369998807088
+      },
+      {
+        "vuelta": 2,
+        "avion": "AC-06",
+        "margen": 6402891.616000006,
+        "mejora": 1460.8000001180917
+      },
+      {
+        "vuelta": 2,
+        "avion": "AC-07",
+        "margen": 6407940.8659999,
+        "mejora": 5049.249999893829
+      }
+    ]
+  },
+  "modelo_carga": {
+    "ok": true,
+    "estado": "Optimal",
+    "objetivo_carga": 17820590.549999896,
+    "cota": 17820597.099999998,
+    "gap": 3.6755235933120827e-07,
+    "tiempo_s": 18.02993369102478,
+    "estadisticas": {
+      "toneladas_entregadas": 11793.669999999947,
+      "toneladas_directas": 11036.289999999946,
+      "flujo_through_t": 875.0899999999997,
+      "flujo_transferido_t": 228.88999999999987,
+      "conexiones_transferencia_usadas": 45,
+      "transferencias_entre_operadores": 29
+    },
+    "tamano": {
+      "vuelos": 345,
+      "conexiones": 10943,
+      "commodities_con_camino": 204,
+      "variables": 509633,
+      "variables_enteras": 428,
+      "restricciones": 50204
+    }
+  }
+}

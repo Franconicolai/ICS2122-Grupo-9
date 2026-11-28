@@ -19,12 +19,16 @@ las heurísticas. El método, la demostración y su verificación están en
 La prueba principal es la de **2 días**, que conserva 23 de las 25 frecuencias. La de 1 día solo conserva 11, porque
 en 24 h la mayoría de las rotaciones no alcanza a volver a su aeropuerto con el mantenimiento.
 
-Resultados hasta ahora (margen validado, USD):
+Resultados (margen validado, USD; la cota es la relajación lineal de la red optimista con bloques de 1 h, resuelta con PDHG, `--metodo-lp 6`):
 
 | Prueba | Heurística | + interchanges | LNS | MILP exacto continuo | Cota optimista |
 |---|---|---|---|---|---|
-| 1 día | 608.967 | 678.263 | **879.369** (6 h) | sin memoria | pendiente |
-| 2 días | pendiente | pendiente | pendiente | sin memoria | pendiente |
+| 1 día | 608.967 | 678.263 | **879.369** (6 h) | sin memoria | **1.017.395**: el LNS pierde a lo más 13,6 % |
+| 2 días | 1.079.185 | 1.392.331 | **1.780.467** (12 h) | sin memoria | ≈ 2.236.135 (*): el LNS perdería a lo más ≈ 20,4 % |
+
+(*) En 2 días PDHG no alcanzó la tolerancia de factibilidad dual en 4, 4 y 8 h. El valor objetivo quedó estable en
+2.236.135 USD en las tres corridas, pero no es una cota certificada. Con barrera, la factorización pedía unos 36 GB y
+no cupo en 32 GB.
 
 ## Qué se hizo
 
