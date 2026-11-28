@@ -1,0 +1,142 @@
+
+Gurobi 13.0.3 (win64) logging started Wed Nov 25 14:07:08 2026
+
+Set parameter LogFile to value "C:\Users\sarak\Capstone\ICS2122-Grupo-9\pruebas_milp\1_dias\resultados\lns\logs\gurobi_AC-09+AC-18.log"
+Set parameter SoftMemLimit to value 20
+Gurobi Optimizer version 13.0.3 build v13.0.3rc0 (win64 - Windows 11+.0 (26200.2))
+
+CPU model: Intel(R) Core(TM) Ultra 9 285H, instruction set [SSE2|AVX|AVX2]
+Thread count: 16 physical cores, 16 logical processors, using up to 16 threads
+
+Non-default parameters:
+TimeLimit  240
+SoftMemLimit  20
+FeasibilityTol  1e-05
+MIPFocus  1
+NodefileStart  0.5
+NoRelHeurTime  60
+LogToConsole  0
+
+Optimize a model with 124780 rows, 148680 columns and 1475964 nonzeros (Max)
+Model fingerprint: 0xc2b60914
+Model has 44510 linear objective coefficients
+Variable types: 82661 continuous, 66019 integer (66019 binary)
+Coefficient statistics:
+  Matrix range     [3e-01, 5e+01]
+  Objective range  [4e+01, 4e+04]
+  Bounds range     [8e-02, 6e+02]
+  RHS range        [1e+00, 5e+01]
+
+Loaded user MIP start with objective 879369
+
+Presolve removed 54722 rows and 81291 columns (presolve time = 10s)...
+Presolve removed 54722 rows and 94253 columns (presolve time = 10s)...
+Presolve removed 75921 rows and 98758 columns
+Presolve time: 13.00s
+Presolved: 48859 rows, 49922 columns, 537920 nonzeros
+Variable types: 31555 continuous, 18367 integer (18335 binary)
+Starting NoRel heuristic
+Found phase-1 solution: relaxation 5.00001
+Found phase-1 solution: relaxation 5
+Found phase-1 solution: relaxation 1
+Elapsed time for NoRel heuristic: 5s (best bound 1.76688e+06)
+Found phase-1 solution: relaxation 0
+Transition to phase 2
+Elapsed time for NoRel heuristic: 10s (best bound 1.50943e+06)
+Elapsed time for NoRel heuristic: 16s (best bound 1.45892e+06)
+Elapsed time for NoRel heuristic: 25s (best bound 1.45891e+06)
+Elapsed time for NoRel heuristic: 38s (best bound 1.45888e+06)
+Elapsed time for NoRel heuristic: 45s (best bound 1.45888e+06)
+Elapsed time for NoRel heuristic: 51s (best bound 1.44628e+06)
+Elapsed time for NoRel heuristic: 58s (best bound 1.44477e+06)
+Elapsed time for NoRel heuristic: 65s (best bound 1.44477e+06)
+NoRel heuristic complete
+Deterministic concurrent LP optimizer: primal simplex, dual simplex, and barrier
+Showing barrier log only...
+
+Root barrier log...
+
+Ordering time: 9.34s
+Elapsed ordering time = 10s
+Elapsed ordering time = 10s
+Elapsed ordering time = 15s
+Elapsed ordering time = 20s
+Elapsed ordering time = 25s
+Elapsed ordering time = 26s
+Elapsed ordering time = 30s
+Elapsed ordering time = 35s
+Elapsed ordering time = 38s
+Elapsed ordering time = 40s
+Elapsed ordering time = 45s
+Elapsed ordering time = 51s
+Elapsed ordering time = 55s
+Elapsed ordering time = 60s
+Ordering time: 65.95s
+Elapsed ordering time = 66s
+Elapsed ordering time = 70s
+Elapsed ordering time = 76s
+Elapsed ordering time = 80s
+Elapsed ordering time = 84s
+Elapsed ordering time = 85s
+Elapsed ordering time = 90s
+Elapsed ordering time = 92s
+Elapsed ordering time = 95s
+Elapsed ordering time = 100s
+Ordering time: 102.37s
+
+Barrier statistics:
+ Dense cols : 320
+ AA' NZ     : 4.090e+06
+ Factor NZ  : 1.995e+08 (roughly 1.6 GB of memory)
+ Factor Ops : 1.913e+12 (roughly 14 seconds per iteration)
+ Threads    : 14
+
+                  Objective                Residual
+Iter       Primal          Dual         Primal    Dual     Compl     Time
+   0  -1.27200513e+08  5.86195204e+09  3.63e+03 1.09e+03  2.98e+05   185s
+   1  -8.42668586e+07  4.46955037e+09  2.44e+03 2.88e+03  1.53e+05   185s
+   2  -5.99016545e+07  3.66312522e+09  1.76e+03 2.75e+03  1.00e+05   185s
+   3  -4.13147261e+07  2.67463337e+09  1.21e+03 1.73e+03  6.23e+04   185s
+   4  -2.87346820e+07  1.28948990e+09  8.42e+02 5.22e+02  3.32e+04   185s
+   5  -1.33550185e+07  6.40329629e+08  3.75e+02 1.57e+02  1.36e+04   185s
+   6  -5.82733176e+06  3.96823868e+08  1.52e+02 6.13e+01  5.97e+03   185s
+   7  -3.72215339e+06  2.51648081e+08  8.75e+01 2.00e+01  3.30e+03   186s
+   8  -2.32561982e+06  1.65296195e+08  5.23e+01 5.04e-10  1.90e+03   186s
+   9  -1.84156500e+06  1.22238868e+08  4.29e+01 2.62e-10  1.44e+03   186s
+  10  -1.00670819e+06  9.31646183e+07  2.83e+01 1.98e-10  1.02e+03   186s
+  11  -5.84143982e+05  7.34058291e+07  2.06e+01 2.04e-10  7.76e+02   186s
+  12  -3.88491267e+05  6.52643790e+07  1.68e+01 1.53e-10  6.69e+02   186s
+  13  -1.47635764e+05  4.55067011e+07  1.25e+01 1.75e-10  4.79e+02   187s
+  14   5.55346979e+04  3.85020595e+07  9.57e+00 1.22e-10  3.92e+02   187s
+  15   2.23708194e+05  3.26559048e+07  7.18e+00 2.33e-10  3.20e+02   187s
+  16   2.85794559e+05  2.51877097e+07  6.27e+00 2.91e-10  2.56e+02   188s
+  17   3.79555941e+05  2.06308023e+07  4.87e+00 1.68e-10  2.01e+02   188s
+  18   5.21595494e+05  1.57708595e+07  3.17e+00 1.26e-10  1.42e+02   188s
+  19   6.40111026e+05  1.13106887e+07  2.06e+00 1.19e-10  9.44e+01   189s
+  20   7.03618136e+05  8.81430057e+06  1.55e+00 1.25e-10  6.95e+01   189s
+  21   7.62079071e+05  6.43706859e+06  1.11e+00 9.83e-11  4.69e+01   190s
+  22   8.16192491e+05  4.80347628e+06  7.70e-01 7.27e-11  3.15e+01   191s
+  23   8.58925967e+05  4.26212834e+06  5.79e-01 6.71e-11  2.60e+01   192s
+  24   9.05021300e+05  3.77337460e+06  4.34e-01 5.55e-11  2.13e+01   193s
+  25   9.35653958e+05  3.53116017e+06  3.57e-01 3.01e+03  1.92e+01   206s
+  26   9.79296793e+05  3.14974315e+06  2.91e-01 2.52e+03  1.60e+01   228s
+
+Barrier performed 26 iterations in 241.71 seconds (87.98 work units)
+Time limit reached
+
+
+
+Root relaxation: time limit, 0 iterations, 163.92 seconds (65.75 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0          -    0      879368.909 1444774.23  64.3%     -  241s
+
+Explored 1 nodes (0 simplex iterations) in 241.95 seconds (107.79 work units)
+Thread count was 16 (of 16 available processors)
+
+Solution count 1: 879369 
+
+Time limit reached
+Best objective 8.793689090000e+05, best bound 1.444774226384e+06, gap 64.2967%

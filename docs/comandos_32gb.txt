@@ -1,0 +1,26 @@
+# Comandos de docs/proximos_pasos.pdf (actualizado el 10-11-2026 con interchanges), listos para copiar.
+# Cada comando va en UNA sola linea. Ejecutar desde la carpeta ICS2122-Grupo-9.
+# Mejor resultado actual: 7.406.840 USD en data/results/Interchange_continua_flexible.
+
+# Paso 0: detener con Ctrl+C cualquier corrida sin --interchange y actualizar el codigo
+git pull
+
+# Paso 1: ya hecho (data/results/RamaB_red_dt1, 6.407.941 USD)
+
+# Paso 2: tiempo continuo con interchanges desde el mejor actual (noche, ~12 h)
+python -u busqueda_por_avion.py --modelo continuo --interchange --corrida data/results/Interchange_continua_flexible --vecindario ventana,avion,par --ventana-h 12 --ventana-paso 6 --desplazar 2 --desplazar-aviones 10 --desplazar-presupuesto 60 --tiempo 300 --norel 60 --saltar-sin-cambios --umbral-aceptar 100 --mejora-minima 2000 --orden uso --memoria 24 --vueltas 20 --horas 12 --salida data/results/Interchange_ventanas 2>&1 | tee data/results/Interchange_ventanas.log
+
+# Paso 3: rama B con interchanges (10 min + noche, ~12 h)
+python -u reasignar_operadores.py --corrida data/results/RamaB_red_dt1 --salida data/results/RamaB_interchange 2>&1 | tee data/results/RamaB_interchange.log
+python -u busqueda_por_avion.py --modelo continuo --interchange --corrida data/results/RamaB_interchange --vecindario ventana,avion,par --ventana-h 12 --ventana-paso 6 --desplazar 2 --desplazar-aviones 10 --desplazar-presupuesto 60 --tiempo 300 --norel 60 --saltar-sin-cambios --umbral-aceptar 100 --mejora-minima 2000 --orden uso --memoria 24 --vueltas 20 --horas 12 --salida data/results/RamaB_interchange_continua 2>&1 | tee data/results/RamaB_interchange_continua.log
+
+# Paso 4: vecindarios grandes con interchanges y MILP exacto (noche, ~12 h)
+# --exacto: la filial de cada vuelo es una variable del modelo; el objetivo del modelo es el margen validado.
+# Si el Paso 3 termino con mas margen que el Paso 2, cambiar Interchange_ventanas por RamaB_interchange_continua en --corrida.
+python -u busqueda_por_avion.py --modelo continuo --interchange --exacto --corrida data/results/Interchange_ventanas --vecindario ventana,trio,operador --ventana-h 24 --ventana-paso 12 --desplazar 2 --desplazar-aviones 10 --desplazar-presupuesto 60 --tiempo 900 --norel 120 --saltar-sin-cambios --umbral-aceptar 100 --mejora-minima 2000 --orden uso --memoria 24 --vueltas 20 --horas 12 --salida data/results/Interchange_grandes 2>&1 | tee data/results/Interchange_grandes.log
+
+# Paso 5: subir los resultados a la rama (nunca a main)
+git add data/results/RamaB_* data/results/Interchange_ventanas* data/results/Interchange_grandes*
+git commit -m "resultados maquina 32 GB con interchanges"
+git pull
+git push

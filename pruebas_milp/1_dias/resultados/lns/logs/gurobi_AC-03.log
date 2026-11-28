@@ -1,0 +1,258 @@
+
+Gurobi 13.0.3 (win64) logging started Wed Nov 25 09:44:16 2026
+
+Set parameter LogFile to value "C:\Users\sarak\Capstone\ICS2122-Grupo-9\pruebas_milp\1_dias\resultados\lns\logs\gurobi_AC-03.log"
+Set parameter SoftMemLimit to value 20
+Gurobi Optimizer version 13.0.3 build v13.0.3rc0 (win64 - Windows 11+.0 (26200.2))
+
+CPU model: Intel(R) Core(TM) Ultra 9 285H, instruction set [SSE2|AVX|AVX2]
+Thread count: 16 physical cores, 16 logical processors, using up to 16 threads
+
+Non-default parameters:
+TimeLimit  240
+SoftMemLimit  20
+FeasibilityTol  1e-05
+MIPFocus  1
+NodefileStart  0.5
+NoRelHeurTime  60
+LogToConsole  0
+
+Optimize a model with 56871 rows, 100376 columns and 1105047 nonzeros (Max)
+Model fingerprint: 0x0584f847
+Model has 44510 linear objective coefficients
+Variable types: 54517 continuous, 45859 integer (45859 binary)
+Coefficient statistics:
+  Matrix range     [3e-01, 5e+01]
+  Objective range  [4e+01, 4e+04]
+  Bounds range     [8e-01, 6e+02]
+  RHS range        [1e+00, 5e+01]
+
+Loaded user MIP start with objective 772604
+
+Presolve removed 52166 rows and 89667 columns (presolve time = 5s)...
+Presolve removed 52316 rows and 89784 columns
+Presolve time: 6.07s
+Presolved: 4555 rows, 10592 columns, 88595 nonzeros
+Variable types: 8280 continuous, 2312 integer (2307 binary)
+Starting NoRel heuristic
+Found heuristic solution: objective 772603.66016
+Found heuristic solution: objective 772603.66037
+Elapsed time for NoRel heuristic: 5s (best bound 1.25589e+06)
+Elapsed time for NoRel heuristic: 10s (best bound 1.25589e+06)
+Found heuristic solution: objective 772603.66061
+Elapsed time for NoRel heuristic: 18s (best bound 1.11891e+06)
+Found heuristic solution: objective 772603.66072
+Elapsed time for NoRel heuristic: 23s (best bound 1.09576e+06)
+Found heuristic solution: objective 772603.66081
+Elapsed time for NoRel heuristic: 29s (best bound 1.06351e+06)
+Elapsed time for NoRel heuristic: 35s (best bound 1.06351e+06)
+Elapsed time for NoRel heuristic: 41s (best bound 1.06351e+06)
+Elapsed time for NoRel heuristic: 47s (best bound 1.03058e+06)
+Found heuristic solution: objective 772603.66104
+Elapsed time for NoRel heuristic: 52s (best bound 1.01453e+06)
+Found heuristic solution: objective 772603.66140
+Elapsed time for NoRel heuristic: 58s (best bound 1.00369e+06)
+Found heuristic solution: objective 772603.66154
+NoRel heuristic complete
+
+Root simplex log...
+
+Iteration    Objective       Primal Inf.    Dual Inf.      Time
+       0    2.6120459e+06   9.946188e+02   0.000000e+00     67s
+    8261    1.0010394e+06   0.000000e+00   0.000000e+00     67s
+
+Root relaxation: objective 1.001039e+06, 8261 iterations, 0.54 seconds (0.95 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0 1001039.37    0  214 772603.662 1001039.37  29.6%     -   67s
+     0     0 1000729.09    0  193 772603.662 1000729.09  29.5%     -   67s
+H    0     0                    772603.66165 1000729.09  29.5%     -   67s
+     0     0 982304.972    0  164 772603.662 982304.972  27.1%     -   67s
+     0     0 975664.910    0  160 772603.662 975664.910  26.3%     -   68s
+     0     0 975186.532    0  158 772603.662 975186.532  26.2%     -   68s
+     0     0 975116.340    0  161 772603.662 975116.340  26.2%     -   68s
+     0     0 974947.924    0  159 772603.662 974947.924  26.2%     -   68s
+     0     0 974941.020    0  165 772603.662 974941.020  26.2%     -   68s
+     0     0 974940.788    0  168 772603.662 974940.788  26.2%     -   68s
+     0     0 968920.057    0  168 772603.662 968920.057  25.4%     -   69s
+     0     0 964251.664    0  173 772603.662 964251.664  24.8%     -   69s
+     0     0 964251.116    0  174 772603.662 964251.116  24.8%     -   69s
+
+Cutting planes:
+  Implied bound: 35
+  MIR: 19
+  Flow cover: 86
+  Zero half: 4
+  RLT: 4
+  Relax-and-lift: 4
+
+Explored 1 nodes (21181 simplex iterations) in 69.82 seconds (21.39 work units)
+Thread count was 16 (of 16 available processors)
+
+Solution count 10: 772604 772604 772604 ... 772604
+
+Optimal solution found (tolerance 1.00e-04)
+Best objective 7.726036616908e+05, best bound 7.726037453456e+05, gap 0.0000%
+
+Gurobi 13.0.3 (win64) logging started Wed Nov 25 10:38:25 2026
+
+Set parameter LogFile to value "C:\Users\sarak\Capstone\ICS2122-Grupo-9\pruebas_milp\1_dias\resultados\lns\logs\gurobi_AC-03.log"
+Set parameter SoftMemLimit to value 20
+Gurobi Optimizer version 13.0.3 build v13.0.3rc0 (win64 - Windows 11+.0 (26200.2))
+
+CPU model: Intel(R) Core(TM) Ultra 9 285H, instruction set [SSE2|AVX|AVX2]
+Thread count: 16 physical cores, 16 logical processors, using up to 16 threads
+
+Non-default parameters:
+TimeLimit  240
+SoftMemLimit  20
+FeasibilityTol  1e-05
+MIPFocus  1
+NodefileStart  0.5
+NoRelHeurTime  60
+LogToConsole  0
+
+Optimize a model with 57826 rows, 106356 columns and 1126797 nonzeros (Max)
+Model fingerprint: 0xee05583c
+Model has 44510 linear objective coefficients
+Variable types: 60197 continuous, 46159 integer (46159 binary)
+Coefficient statistics:
+  Matrix range     [3e-01, 5e+01]
+  Objective range  [4e+01, 4e+04]
+  Bounds range     [8e-02, 6e+02]
+  RHS range        [1e+00, 5e+01]
+
+Loaded user MIP start with objective 879369
+
+Presolve removed 50836 rows and 86163 columns
+Presolve time: 2.46s
+Presolved: 6990 rows, 20193 columns, 128186 nonzeros
+Variable types: 17016 continuous, 3177 integer (3177 binary)
+Starting NoRel heuristic
+Found heuristic solution: objective 879368.90925
+Found heuristic solution: objective 879368.90934
+Found heuristic solution: objective 879368.90961
+Elapsed time for NoRel heuristic: 5s (best bound 1.45462e+06)
+Elapsed time for NoRel heuristic: 11s (best bound 1.35003e+06)
+Found heuristic solution: objective 879368.90988
+Elapsed time for NoRel heuristic: 16s (best bound 1.35003e+06)
+Elapsed time for NoRel heuristic: 21s (best bound 1.33127e+06)
+Elapsed time for NoRel heuristic: 29s (best bound 1.33127e+06)
+Found heuristic solution: objective 879368.91010
+Elapsed time for NoRel heuristic: 34s (best bound 1.31823e+06)
+Elapsed time for NoRel heuristic: 39s (best bound 1.31823e+06)
+Elapsed time for NoRel heuristic: 47s (best bound 1.31823e+06)
+Elapsed time for NoRel heuristic: 52s (best bound 1.28785e+06)
+Elapsed time for NoRel heuristic: 60s (best bound 1.28785e+06)
+NoRel heuristic complete
+Deterministic concurrent LP optimizer: primal and dual simplex
+Showing primal log only...
+
+
+Root simplex log...
+
+Iteration    Objective       Primal Inf.    Dual Inf.      Time
+       0   -1.2641861e+06   1.300000e+01   1.457299e+07     65s
+    3465    7.0400578e+05   0.000000e+00   8.256445e+07     65s
+   24093    1.0117581e+06   0.000000e+00   4.699231e+09     70s
+   35384    1.1271831e+06   0.000000e+00   8.181985e+09     75s
+Concurrent spin time: 0.00s
+
+Solved with dual simplex
+
+Root simplex log...
+
+Iteration    Objective       Primal Inf.    Dual Inf.      Time
+   47188    1.2076531e+06   0.000000e+00   0.000000e+00     77s
+
+Extra simplex iterations after uncrush: 1670
+
+Root relaxation: objective 1.207653e+06, 47188 iterations, 12.28 seconds (12.44 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0 1207653.12    0  269 879368.910 1207653.12  37.3%     -   78s
+     0     0 1199252.17    0  286 879368.910 1199252.17  36.4%     -   84s
+     0     0 1199252.17    0  286 879368.910 1199252.17  36.4%     -   84s
+     0     0 1197851.38    0  280 879368.910 1197851.38  36.2%     -   86s
+     0     0 1197851.38    0  279 879368.910 1197851.38  36.2%     -   86s
+     0     0 1197811.63    0  287 879368.910 1197811.63  36.2%     -   87s
+     0     0 1197811.50    0  281 879368.910 1197811.50  36.2%     -   88s
+     0     0 1185746.62    0  322 879368.910 1185746.62  34.8%     -   94s
+     0     0 1185628.41    0  314 879368.910 1185628.41  34.8%     -   94s
+     0     0 1185628.19    0  312 879368.910 1185628.19  34.8%     -   94s
+     0     0 1185622.75    0  310 879368.910 1185622.75  34.8%     -   94s
+     0     0 1185609.40    0  299 879368.910 1185609.40  34.8%     -   95s
+     0     0 1185556.91    0  302 879368.910 1185556.91  34.8%     -   96s
+     0     0 1180041.17    0  256 879368.910 1180041.17  34.2%     -  100s
+     0     0 1179876.76    0  274 879368.910 1179876.76  34.2%     -  100s
+     0     0 1179863.82    0  274 879368.910 1179863.82  34.2%     -  100s
+     0     0 1179863.52    0  272 879368.910 1179863.52  34.2%     -  100s
+     0     0 1168140.62    0  318 879368.910 1168140.62  32.8%     -  102s
+     0     0 1168140.62    0  242 879368.910 1168140.62  32.8%     -  105s
+     0     0 1168140.62    0  238 879368.910 1168140.62  32.8%     -  105s
+     0     0 1168140.62    0  285 879368.910 1168140.62  32.8%     -  108s
+     0     0 1168140.62    0  294 879368.910 1168140.62  32.8%     -  108s
+     0     0 1168140.62    0  315 879368.910 1168140.62  32.8%     -  109s
+     0     0 1165508.89    0  311 879368.910 1165508.89  32.5%     -  109s
+     0     0 1165412.56    0  310 879368.910 1165412.56  32.5%     -  109s
+     0     0 1165388.95    0  317 879368.910 1165388.95  32.5%     -  109s
+     0     0 1165388.44    0  316 879368.910 1165388.44  32.5%     -  109s
+     0     0 1160390.82    0  330 879368.910 1160390.82  32.0%     -  111s
+     0     0 1159691.83    0  339 879368.910 1159691.83  31.9%     -  112s
+     0     0 1159552.98    0  322 879368.910 1159552.98  31.9%     -  112s
+H    0     0                    879368.91022 1159527.22  31.9%     -  112s
+     0     0 1159527.22    0  324 879368.910 1159527.22  31.9%     -  112s
+     0     0 1159525.51    0  332 879368.910 1159525.51  31.9%     -  112s
+     0     0 1159519.28    0  331 879368.910 1159519.28  31.9%     -  112s
+     0     0 1159504.19    0  322 879368.910 1159504.19  31.9%     -  112s
+     0     0 1159502.22    0  324 879368.910 1159502.22  31.9%     -  112s
+H    0     0                    879368.91050 1159502.22  31.9%     -  114s
+     0     0 1155897.21    0  325 879368.910 1155897.21  31.4%     -  115s
+     0     0 1155897.21    0  324 879368.910 1155897.21  31.4%     -  115s
+     0     0 1154961.31    0  324 879368.910 1154961.31  31.3%     -  116s
+     0     0 1154857.30    0  324 879368.910 1154857.30  31.3%     -  117s
+     0     0 1154828.90    0  331 879368.910 1154828.90  31.3%     -  117s
+     0     0 1154790.89    0  317 879368.910 1154790.89  31.3%     -  117s
+     0     0 1154784.87    0  325 879368.910 1154784.87  31.3%     -  117s
+     0     0 1154763.37    0  319 879368.910 1154763.37  31.3%     -  117s
+     0     0 1154758.55    0  328 879368.910 1154758.55  31.3%     -  117s
+     0     0 1154758.03    0  329 879368.910 1154758.03  31.3%     -  117s
+     0     0 1152533.71    0  323 879368.910 1152533.71  31.1%     -  119s
+     0     0 1152474.99    0  328 879368.910 1152474.99  31.1%     -  120s
+     0     0 1152459.20    0  329 879368.910 1152459.20  31.1%     -  120s
+     0     0 1152447.66    0  334 879368.910 1152447.66  31.1%     -  120s
+     0     0 1152443.77    0  333 879368.910 1152443.77  31.1%     -  120s
+     0     0 1152403.82    0  338 879368.910 1152403.82  31.0%     -  121s
+     0     0 1152403.82    0  338 879368.910 1152403.82  31.0%     -  121s
+H    0     0                    879368.91116 1152403.82  31.0%     -  123s
+     0     2 1152403.82    0  338 879368.911 1152403.82  31.0%     -  123s
+     1     4 1150394.47    1  331 879368.911 1152331.91  31.0%  1282  126s
+    13     4 1147120.98    5  290 879368.911 1147399.82  30.5%  2584  130s
+    23     6 1144143.36    8  298 879368.911 1145220.68  30.2%  2775  135s
+    67     6 1132923.43   13  300 879368.911 1133850.25  28.9%  1589  141s
+    77    12 1131589.01   15  292 879368.911 1132168.26  28.7%  1644  145s
+   131     2 1113523.02   20  286 879368.911 1120229.43  27.4%  1288  150s
+   141     4 1103938.32   24  259 879368.911 1105741.11  25.7%  1373  155s
+   163     2     cutoff   32      879368.911 1090775.74  24.0%  1436  160s
+
+Cutting planes:
+  Gomory: 1
+  Implied bound: 27
+  MIR: 63
+  Flow cover: 305
+  Zero half: 9
+  Mod-K: 1
+  RLT: 21
+  Relax-and-lift: 12
+
+Explored 185 nodes (383687 simplex iterations) in 164.47 seconds (104.33 work units)
+Thread count was 16 (of 16 available processors)
+
+Solution count 10: 879369 879369 879369 ... 879369
+
+Optimal solution found (tolerance 1.00e-04)
+Best objective 8.793689111117e+05, best bound 8.793689111626e+05, gap 0.0000%

@@ -18,6 +18,13 @@ El proyecto está modularizado para separar los datos, el motor matemático de l
   - `validador.py`: Auditor independiente de reglas logísticas.
   - `solver_util.py`: Herramientas de conectividad para solvers (HiGHS, Gurobi).
 - `main.py`: **Orquestador central e interactivo (CLI)**. Ejecuta el modelo guiado paso a paso, versiona los resultados y permite visualizar los datos.
+- **Modelos MILP integrados** (alternativa a la heurística; guía para el equipo en `docs/README_modelos_milp.md`):
+  - `gurobi_model.py`: MILP completo (posición-indexado, tiempo continuo) con las mismas reglas que la heurística.
+  - `warm_start_milp.py`: resuelve ese MILP partiendo de una corrida de la heurística (warm start). Detalles en `docs/README_milp_completo.md`.
+  - `milp_continuo_transbordos.py`: el mismo MILP con los transbordos dentro del modelo; `--libres` indica qué aviones decide. Detalles en `docs/README_milp_continuo_transbordos.md`.
+  - `modelo_integrado_espacio_tiempo.py`: MILP integrado en red espacio-tiempo (vuelos, carga multitramo y transbordos en un solo modelo); `--libres` indica qué aviones decide. Detalles en `docs/README_modelo_integrado_espacio_tiempo.md`.
+  - `busqueda_por_avion.py`: recorre los aviones uno por uno con el modelo anterior (un avión libre, DT = 1 h por defecto), aceptando cada mejora validada; pensado para correr de noche. Uso en `docs/README_modelos_milp.md`.
+  - `generar_instancia.py`: arma instancias reducidas (subconjunto de operadores y de aeropuertos) para comparar métodos con un óptimo de referencia; todos los códigos las leen con la variable `RAW`. Resultados y algoritmo candidato en `docs/README_instancias_reducidas.md`.
 - `visualization/`: Interfaz gráfica web interactiva que despliega los resultados.
   - `main.py`: Script que levanta el servidor web.
 - **Archivos de configuración**:
@@ -50,8 +57,10 @@ La arquitectura ahora separa estrictamente la ejecución del modelo y la visuali
 Desde la raíz del proyecto, ejecuta el script del modelo para resolver y exportar los resultados en consola:
 
 ```bash
-python src/main.py
+python main.py
 ```
+
+**Partir de una corrida anterior (refinar la grilla).** `main.py` pregunta por una carpeta de una corrida anterior; también se puede fijar con la variable `START`. Los vuelos de esa corrida se usan como punto de partida de los pasos 1 y 2 (solo con `SOLVER=gurobi`), sus tramos entran a los candidatos del paso 2 y, al final, se conserva la mejor de las dos soluciones. Como una corrida de 2 h es factible con DT = 1 h, 30 min o 15 min, la grilla fina ya no puede dar menos que la corrida de la que parte (antes, con el mismo `TLIM`, daba menos: 6,08 M con 1 h frente a 6,31 M con 2 h).
 
 **2. Levantar la Visualización (Interfaz Gráfica)**
 Para levantar el servidor web y visualizar los resultados recién exportados en tu navegador, ejecuta:
@@ -59,6 +68,17 @@ Para levantar el servidor web y visualizar los resultados recién exportados en 
 ```bash
 python visualization/main.py
 ```
+
+**3. Modelos MILP integrados (opcional)**
+Resuelven el problema con un MILP partiendo de la corrida de 2 h de la heurística, y dejan sus resultados en `data/results/` con el mismo formato que la heurística (se ven en el visualizador). Para mejorar la solución hay que pedir la heurística NoRel de Gurobi (`--norel`), porque viene apagada por defecto. El MILP de tiempo continuo, con todos los aviones a la vez, es el que mejoró la heurística en +66.581 USD en 8 minutos:
+
+```bash
+python warm_start_milp.py --tiempo 3600 --norel 2880 --salida data/results/MILP_completo_1h
+```
+
+El mejor resultado hasta ahora, **6.435.839 USD**, se obtuvo encadenando la heurística con DT = 1 h (partiendo de la corrida de 2 h) y este MILP partiendo de ese resultado. La secuencia de comandos está en la sección 4 de `docs/README_modelos_milp.md`.
+
+Qué modelo usar, los resultados guardados, los supuestos y las opciones de cada script están en `docs/README_modelos_milp.md`.
 
 ## Bitácora de implementación
 
@@ -188,3 +208,151 @@ Nota: quedaron todas las restricciones comentadas.
   0.50  |   6298840  |  11800.2  |         36  |              18  |          0
   1.00  |   6298194  |  11800.2  |         29  |              18  |          0
   2.00  |   6310307  |  11806.2  |         33  |              19  |          0
+
+
+**Hito 11**
+- **Integrante**: Vicente Olea (con apoyo de Claude Code)
+- **Fecha**: 15 al 18 de Octubre de 2026
+- **Desarrollo**: Se retomó el MILP integrado para inyectarle la solución de la heurística como punto de partida (MIP start). Rama `milp-completo-warm-start`; guía para el equipo en `docs/README_modelos_milp.md`.
+  - `gurobi_model.py` se reescribió con las mismas reglas que `src/validador.py` (TAT 70/50/90 min, rotación cerrada, mantenimiento, frecuencias, mínimo 10 t, demanda por día, costos reales y handling) y su propia carga de datos, porque `estructuras_datos.py` se había borrado. Pasó de 2,2 millones a 84 mil restricciones.
+  - `warm_start_milp.py` inyecta la corrida de 2 h, verifica que cumpla todas las restricciones, resuelve con Gurobi, agrega los transbordos con el paso final de la heurística, valida y exporta. Con 8 minutos y la heurística NoRel de Gurobi llegó a un margen validado de **6.376.959 USD (+66.581, +1,1 %)**; una corrida cortada con Ctrl+C llegó a 6.359.560 USD.
+  - `modelo_integrado_espacio_tiempo.py` y `milp_continuo_transbordos.py` incluyen los transbordos dentro del modelo. Con los vuelos fijos reproducen exactamente la heurística (6.310.378 USD), pero con todos los aviones libres no caben en un computador de 8 GB (11,9 M variables y 8,8 M binarias de transbordo, respectivamente); se pueden resolver liberando pocos aviones (`--libres`).
+  - Los resultados MILP calculan sus KPI con `src/validador.py`, igual que la heurística desde el commit "centraliza KPIs y calidad de solución", y quedan en `data/results/MILP_*`, visibles en el visualizador.
+
+**Hito 12**
+- **Integrante**: Vicente Olea (con apoyo de Claude Code)
+- **Fecha**: 21 al 23 de Octubre de 2026
+- **Desarrollo**: Mejoras de formulación y de la heurística para grillas finas. Rama `milp-completo-warm-start`.
+  - **Diagnóstico.** La heurística empeoraba al refinar la grilla con el mismo `TLIM` (2 h: 6,31 M; 1 h: 6,08 M; 30 min: 6,21 M; 15 min: 6,08 M), aunque toda solución de 2 h es factible en las grillas finas.
+  - **Punto de partida entre grillas (`START`).** `main.py` (o la variable `START`) recibe la carpeta de una corrida anterior. Sus vuelos son el punto de partida del paso 1. El paso 2 mejora esa corrida operador por operador: el estado inicial de los demás operadores es el de la corrida, con su carga directa, y la carga que llega en varios tramos o con transbordo se descuenta de la demanda. Al final se evalúa la corrida de partida con el mismo paso 3 y validador, y se conserva la mejor, así que refinar la grilla ya no puede empeorar el resultado. Solo funciona con `SOLVER=gurobi`.
+  - **Resultado con DT = 1 h desde la corrida de 2 h** (`TLIM=1500`, `TLIM_OP=420`): margen validado **6.314.758 USD**, contra 6.310.378 de la corrida de partida (ambos con carga a gap 1e-6), con 334 vuelos, 16 aviones y 25 de 25 frecuencias. La corrida original con 1 h daba 6.081.562. La mejora sobre la de 2 h (+4.380) está dentro del ruido de unos 30.000 USD que se midió en el Hito 7. Lo que sí es nuevo es la garantía de no empeorar.
+  - **Primeros intentos que no funcionaron, y por qué:**
+    - Si el paso 2 usaba como estado de los demás operadores la solución del paso 1, el punto de partida violaba las frecuencias residuales y Gurobi lo descartaba.
+    - Si no se descontaba la carga indirecta, cada operador "vendía" de nuevo demanda que ya estaba servida por conexiones: el paso 2 subió ~197 mil, pero el margen final bajó a 6.288.728.
+  - Coincide con la conclusión del Hito 7: el límite está en la formulación del paso 2 (AND quedó con gap de 12,9 %) y en que los pasos 1 y 2 solo ven carga directa.
+  - Modelos exactos: `--sin-transbordos`, `--enlace-fuerte` y `--relajacion` en `modelo_integrado_espacio_tiempo.py`, Benders (`docs/README_benders.md`) y `busqueda_por_avion.py`. Con AC-10 libre y DT = 1 h, el modelo exacto llegó a **6.316.063 USD**. Las desigualdades de enlace fuerte `B ≤ min(D, P)·z` bajan la relajación lineal de 6.588.618 a 6.461.469 con AC-10 libre, y de ~7,285 M a ~7,00 M con todos los aviones libres y sin transbordos. Detalles en `docs/README_modelo_integrado_espacio_tiempo.md`.
+  - **Encadenamiento heurística → MILP (23 de octubre).**
+    - Heurística con DT = 1 h partiendo de la corrida de 2 h, más una segunda iteración: 6.336.259.
+    - `warm_start_milp.py` con 1.500 s de NoRel partiendo de esa solución: **6.435.839 USD**, el mejor margen validado hasta ahora (+125.461 sobre la heurística original y +58.880 sobre el mejor MILP anterior). Validador OK, 330 vuelos, 16 aviones y 25 de 25 frecuencias.
+    - La mejora viene de cortar vuelos poco rentables: el costo de vuelos baja 562 mil y los ingresos, 452 mil.
+    - Una segunda pasada del MILP empeora el margen con transbordos (6.413.268), así que basta con una.
+    - La secuencia de comandos está en `docs/README_modelos_milp.md`, sección 4.
+  - **Correcciones y mejoras de la heurística:**
+    - `GAP_CARGA` del paso 3 bajó de 0,1 % a 1e-6. El objetivo de carga es de ~17,8 M, así que 0,1 % dejaba hasta ~18 mil USD sin asignar y metía ruido: la misma solución valía 6.319.306 con el gap anterior y 6.336.259 con el nuevo.
+    - El JSON de indicadores del paso 2 se escribe en UTF-8. En Windows salía en cp1252 y el visualizador no lo podía leer.
+    - `SOLO=<operador>` junto con `START` conserva los vuelos de los demás operadores.
+    - Nuevo `correr_heuristica.py`: corre los tres pasos sin el menú interactivo, para encadenar corridas.
+  - **`warm_start_milp.py`:**
+    - acepta como `--corrida` una salida del propio MILP: con horarios redondeados, solo fija vuelos y binarias, y Gurobi recalcula los horarios;
+    - el chequeo de mantenimiento tolera 1e-4 h.
+  - **Lo que no sirvió:**
+    - una tercera iteración de la heurística, que converge (los operadores mejoran menos de 2 mil);
+    - el enlace fuerte en el paso 2: la cota de AND casi no cambia, probablemente porque Gurobi ya lo deduce;
+    - darle a AND 40 min en vez de 7: la cota queda en ~692 mil contra ~590 mil de solución, un gap de 17 %. El límite es la relajación del paso 2, como en el Hito 7.
+  - **Análisis de la flota de AND.** Varios aviones casi no vuelan, aunque queda demanda hacia MIA sin servir (UIO→MIA 691 t/semana). Esa demanda no es rentable sola, porque la vuelta va vacía. Lo que sí podría pagar son triángulos (MIA→VCP→BOG→MIA, ~+85 mil) o pares con carga en ambos sentidos (GRU↔MAO), pero la heurística no los encontró. Hace falta una formulación que valore las conexiones al decidir los vuelos.
+
+**Hito 13**
+- **Integrante**: Vicente Olea (con apoyo de Claude Code)
+- **Fecha**: 30 de Octubre de 2026
+- **Desarrollo**: Instancias reducidas para elegir el algoritmo que se llevará a un computador con más RAM. Detalles en `docs/README_instancias_reducidas.md`.
+  - `generar_instancia.py` filtra operadores y aeropuertos, escala la demanda para conservar la relación demanda/capacidad y escala las frecuencias mínimas. `gurobi_model.py` y `main.py` ahora leen los datos desde `RAW`, como el resto de los códigos.
+  - **En R4** (BRA y PAC, 4 aviones, 10 aeropuertos en torno a MIA; 400 mil variables en el modelo exacto con DT = 2 h), partiendo de la heurística (770.625):
+    - búsqueda avión por avión con el modelo exacto y transbordos: **836.779 (+8,6 %)** en 16 min;
+    - modelo completo con NoRel: +5,3 %;
+    - MILP continuo con NoRel: +4,7 %;
+    - modelo completo con ramificación (40 min): +3,1 %, con un gap de 42 %.
+  - **Conclusión.** La relajación del modelo completo se debilita al liberar más aviones (2,4 % con 1 de 19 libres; 27 % con 2 de 4; 47 % con 4 de 4), así que más RAM no permite resolverlo hasta el óptimo. El candidato es una **búsqueda exacta por vecindarios** sobre la red espacio-tiempo con transbordos, con vecindarios que crecen según la RAM disponible (1 avión con DT = 1 h en 8 GB; un operador completo con DT = 1 h en 64 GB).
+  - **Técnicas del IPre de diagramas de decisión (31 de octubre).** Se probó reoptimizar cada avión con un camino más largo sobre su red espacio-tiempo, al estilo del solver SDD (`reoptimizacion_camino_mas_largo.py`). Es 30–100 veces más rápido que el modelo exacto por avión, pero sus propuestas son peores: los vuelos que más valen son los que alimentan transbordos, y ese valor no se puede asignar a cada arco por separado. La búsqueda exacta con 60 s por avión logra casi lo mismo que con 240 s (834.798 contra 836.779 en R4), en la mitad del tiempo.
+
+**Hito 14**
+- **Integrante**: Vicente Olea (con apoyo de Claude Code)
+- **Fecha**: 1 de Noviembre de 2026
+- **Desarrollo**: Búsqueda por vecindarios variables y en tiempo continuo. Detalles en `docs/README_instancias_reducidas.md`, secciones 9 y 10.
+  - **Opciones nuevas de `busqueda_por_avion.py`:**
+    - `--vecindario avion,par,operador`: vecindarios variables; los pares se eligen por transbordos y aeropuertos compartidos;
+    - `--orden uso`: recorre primero los aviones menos usados;
+    - `--modelo continuo`: cada vecindario con el MILP de posiciones con transbordos, sin grilla;
+    - `--deposito-agregado`: −30 % de variables en la red espacio-tiempo;
+    - `--horas` y `--metodo-raiz`.
+  - **R10 (AND y BRA, 10 aviones), partiendo de la heurística con DT = 1 h (2.519.684):**
+    - red espacio-tiempo con aviones y pares: **+3,0 % en 1,4 h**; los pares sacaron a la búsqueda del óptimo local de un avión (sin ellos, +0,7 %);
+    - MILP continuo con NoRel: **+5,5 % en 10 min**;
+    - **MILP continuo + búsqueda continua por vecindarios: 2.682.344 (+6,5 %).**
+  - **Por qué gana el tiempo continuo.** La red espacio-tiempo redondea la duración de cada tramo hacia arriba hasta completar bloques enteros. En R10, cinco aviones del MILP continuo ocupan la semana completa y no caben en ninguna grilla. Bajar a DT = 30 min aportó solo +0,13 %.
+  - **Instancia completa en el notebook:** la búsqueda en la red espacio-tiempo no avanza (NoRel no cambia vuelos en 15 min y la raíz no cabe). La búsqueda continua desde la mejor solución (6.435.839) sí mejora: **6.451.322 (+15.483), nuevo mejor margen validado** (`data/results/Busqueda_continua_desde_MILP_dt1`), con 300 s por avión durante 6,9 h.
+  - **Candidato actualizado** (sección 11 de `docs/README_instancias_reducidas.md`), dos ramas en paralelo desde la heurística:
+    - (A) MILP continuo global con NoRel, repetido con distintas semillas, y luego búsqueda continua por vecindarios;
+    - (B) búsqueda en la red espacio-tiempo y luego búsqueda continua.
+  - En R4 ganó la rama B (845.742, +9,7 %); en R10, la A (+6,5 %). NoRel varía ~2 % entre corridas. Una segunda pasada global del MILP empeora con transbordos.
+
+**Hito 15**
+- **Integrante**: Vicente Olea (con apoyo de Claude Code)
+- **Fecha**: 1 de Noviembre de 2026
+- **Desarrollo**: Vecindarios por ventana de tiempo en la búsqueda continua. Detalles en la sección 12 de `docs/README_instancias_reducidas.md`.
+  - **Qué hacen.** `busqueda_por_avion.py --modelo continuo --vecindario ventana` libera, en todos los aviones, los vuelos que salen dentro de una ventana de tiempo (por ejemplo, 12 h). El resto de la semana queda fijo, y la carga y los transbordos de toda la red se reoptimizan. Así se mueven juntos los vuelos de un mismo transbordo, que van en aviones distintos.
+  - **Opciones:** `--ventana-h`, `--ventana-paso`, `--ventana-rango`, `--ventana-extra` y niveles `ventanaNN`.
+  - **Resultados, partiendo de óptimos locales de los vecindarios por avión, par y trío:**
+    - R4: 845.742 → **849.367**;
+    - R10: 2.682.344 → **2.692.881**;
+    - instancia completa: 6.451.322 → **6.466.083 (+14.761), nuevo mejor margen validado**, en ~1,5 h (`data/results/Busqueda_ventanas_continua`).
+  - **El movimiento ganador** en la instancia completa reorganizó 9 aviones a la vez alrededor de MIA, con 4 vuelos y 115 t más. Ningún vecindario de uno a tres aviones puede hacerlo.
+  - **Con ventanas de 12 h, Gurobi prueba el óptimo de la mayoría de las ventanas en ~80 s**, así que la búsqueda es exacta dentro de cada ventana.
+  - Recomendación: `--vecindario ventana,avion,par --ventana-h 12 --ventana-paso 6 --tiempo 240 --norel 60`.
+
+**Hito 16**
+- **Integrante**: Vicente Olea (con apoyo de Claude Code)
+- **Fecha**: 2 de Noviembre de 2026
+- **Desarrollo**: Ventanas con desplazamiento, que pueden agregar o quitar vuelos en medio de la semana. Detalles en la sección 13 de `docs/README_instancias_reducidas.md`.
+  - **Motivación.** En la instancia completa, los aviones tienen entre 20 y 76 h libres por semana. La ventana normal mantiene el número de vuelos de cada avión, así que no podía usar esos huecos.
+  - **`--desplazar D`.** En los aviones con más horas ociosas, los vuelos posteriores a la ventana mantienen tramo y horario, pero se corren hasta D posiciones. Así la ventana puede ganar o perder hasta D vuelos.
+  - **Transbordos sin binaria (tipo `SS`).** Entre vuelos de horario conocido, el transbordo no necesita binaria de activación, lo que evita multiplicar el modelo por 5.
+  - **Opciones nuevas:** `--desplazar`, `--desplazar-aviones`, `--desplazar-presupuesto`, `--saltar-sin-cambios` (no repite vecindarios cuya región no cambió) y `--umbral-aceptar`.
+  - **Resultados:**
+    - R4: 849.367 → **868.027 (+12,6 % sobre la heurística)**;
+    - instancia completa: 6.466.083 → **6.475.055 (nuevo mejor margen validado)**, en `data/results/Busqueda_ventanas_desplazar_d2`;
+    - R10 no mejora: sus aviones van llenos y no hay huecos que aprovechar.
+  - **El punto de partida importa:** en R4 gana la rama de la red espacio-tiempo (868.027 contra 839.809) y en R10 la del MILP continuo (2.692.881 contra 2.631.087). Por eso conviene correr las dos ramas en la máquina grande.
+
+**Hito 17**
+- **Integrante**: Vicente Olea (con apoyo de Claude Code)
+- **Fecha**: 9 de Noviembre de 2026
+- **Desarrollo**: Interchanges, es decir, aviones operados momentáneamente por otra filial. Detalles en `docs/README_interchanges.md`.
+  - **La regla.** El profesor confirmó que un avión puede pasar a ser operado por otra filial en un aeropuerto donde ambas están habilitadas (`interchange_airports.csv`), siempre que la rotación cíclica termine con su operador base. Hasta ahora ese archivo solo se usaba para los transbordos de carga.
+  - **Por qué importa.** Cada vuelo paga el ex-fuel y el handling de la filial que lo opera. El ex-fuel va de 3.300 USD/h (PAC) a 4.450 USD/h (AND).
+  - **Cambios:** el validador, el submodelo de carga y la exportación usan la filial de cada vuelo (campo `op`; sin él, el operador base, así que los resultados anteriores no cambian). Se agregaron `src/asignar_operadores.py` (programación dinámica exacta por avión con los vuelos fijos) y `reasignar_operadores.py` (alterna filiales y carga, valida y exporta).
+  - **Resultados con los vuelos de la mejor solución (6.475.055):**
+    - primer y último vuelo con el operador base: **7.273.495 (+798.440), nuevo mejor margen validado**, en `data/results/Interchange_desde_mejor`;
+    - basta volver al operador base en el borde de la semana: 7.366.681 (+891.626), en `data/results/Interchange_desde_mejor_flexible`.
+  - **Fase 2: los modelos eligen los vuelos sabiendo que la filial puede cambiar** (`INTERCHANGE=1`, o `busqueda_por_avion.py --interchange`).
+    - Cada tramo tiene el costo de la filial más barata con derechos, y los transbordos de los vuelos libres se relajan.
+    - Cada candidato se evalúa eligiendo las filiales reales (alternando carga y filiales) y se valida.
+    - Detalles en la sección "Fase 2" de `docs/README_interchanges.md`. La búsqueda por ventanas desde 7.273.495 subió a 7.308.301 en 2,4 h (`data/results/Interchange_continua`).
+  - **Borde flexible (10 de noviembre).** El grupo decidió que basta que el avión vuelva a su filial base en tierra, en el aeropuerto donde parte y termina la semana. Es el valor por defecto en el validador, `reasignar_operadores.py` y la búsqueda (`--borde base` para el estricto).
+    - Aplicado a los vuelos de la búsqueda: **7.406.840, nuevo mejor margen validado**, en `data/results/Interchange_continua_flexible`.
+    - Las corridas largas pasan a la máquina de 32 GB; el plan está actualizado en `docs/proximos_pasos.pdf` y `docs/comandos_32gb.txt`.
+
+**Hito 18**
+- **Integrante**: Vicente Olea (con apoyo de Claude Code)
+- **Fecha**: 10 de Noviembre de 2026
+- **Desarrollo**: MILP exacto en tiempo continuo: el modelo representa exactamente el problema que revisa el validador, incluidos interchanges y transbordos. Detalles en `docs/README_milp_exacto.md`.
+  - **Auditoría del MILP integrado contra el validador y el enunciado.**
+    - Sin transbordos dentro del modelo, su cota no era real.
+    - Las 32 posiciones por avión no estaban demostradas suficientes: la mejor solución usa 30, y la cota demostrada es de 85 a 88.
+    - Con interchanges, el costo de la filial más barata era una relajación.
+    - Se dejaron documentadas dos tolerancias numéricas (3,6 s en el día de salida y 0,005 t en el umbral de vuelo lleno).
+  - **Cambios.** `--exacto` agrega la filial de cada vuelo como variable, con todas las reglas del validador: derechos, costo por hora, handling, aeropuertos de cambio, borde de la semana y soporte de transbordos. `--smax cota` usa el máximo demostrado de vuelos por avión. La distribución equilibrada de frecuencias queda como opción (`DIST_FRECUENCIAS=1`, apagada). La solución del MILP se valida tal cual, sin volver a resolver la carga. Funciona en `milp_continuo_transbordos.py` y en `busqueda_por_avion.py --modelo continuo`.
+  - **Pruebas.** En R4 y en la instancia completa, el objetivo del MILP coincidió con el margen validado en todos los casos (diferencia 0,00 USD), también en soluciones nuevas que encontró el modelo. En la instancia completa, el vecindario de AC-03 se resolvió hasta el óptimo en 26 s.
+  - **Límite.** El modelo completo exacto tendría 108 millones de binarias de transbordo y no cabe ni en 32 GB. Una cota global real necesita una relajación demostrada, que queda pendiente.
+  - **Supuestos que siguen abiertos:** tramos de más de 9 h con carga reducida (excluidos), distribución equilibrada de frecuencias (apagada), TTR de 2 h y costo nulo del interchange.
+
+**Hito 19**
+- **Integrante**: Vicente Olea (con apoyo de Claude Code)
+- **Fecha**: 26 de Noviembre de 2026
+- **Desarrollo**: cota optimista, para medir cuánto pierden las heurísticas con un gap verdadero. Detalles en `pruebas_milp/README_cota_optimista.md`.
+  - **Motivo.** El MILP exacto en tiempo continuo se quedó sin memoria en 32 GB en las pruebas de 1 día (4,5 M de columnas y 3,3 M de binarias) y de 2 días (~16 M de variables).
+  - **Red espacio-tiempo optimista** (`modelo_integrado_espacio_tiempo.py --optimista`). Los vuelos duran `floor((bloque + TAT) / DT)` bloques en vez de `ceil`, y el TTR, el mantenimiento, la regla de 90 min y los interchanges se redondean a favor del modelo. Es una relajación del problema en tiempo continuo: su cota es una cota superior real del margen, aunque Gurobi no cierre el gap.
+    - Verificado con `--verificar-relajacion`: soluciones en tiempo continuo de R4 y del LNS de 1 día caben en la red con objetivo ≥ su margen validado (868.026,70 = 868.026,70 sin interchanges; 884.080 ≥ 879.369 en 1 día).
+    - Tiene 7,1 a 14,1 M de variables en 2 días, con unas 45 veces menos binarias que el MILP exacto.
+  - **Pruebas de horizonte reducido.** El ejecutor corre por defecto el LNS y la cota optimista; el MILP exacto solo con `--modelo exacto`. La prueba principal es la de 2 días, que conserva 23 de 25 frecuencias. En 1 día (Sara Kita), el LNS llegó a 879.369 contra 678.263 de la heurística con interchanges (+30 %); falta su cota.
+  - **`verificar_frecuencias.py`.** Revisa con un modelo solo de rotaciones si las frecuencias se pueden cumplir. Mostró que con las 25 frecuencias la instancia de 1 día es infactible incluso en la relajación, y que la de 2 días es factible con las grillas de 2, 1 y 0,5 h.
+  - **Heurística.** Ya no aborta si un operador no alcanza las frecuencias que le deja el paso 1: el faltante queda penalizado y se reoptimiza a los demás operadores (`src/reoptimizacion_por_avion.py`). Sin faltantes, hace lo mismo que antes.

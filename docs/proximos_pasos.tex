@@ -1,0 +1,320 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[spanish,es-noshorthands,es-tabla]{babel}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{fondo}{RGB}{245,246,248}
+\definecolor{borde}{RGB}{200,204,210}
+\definecolor{acento}{RGB}{31,78,121}
+
+\lstset{
+  basicstyle=\ttfamily\small,
+  backgroundcolor=\color{fondo},
+  frame=single,
+  rulecolor=\color{borde},
+  breaklines=true,
+  breakatwhitespace=true,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  xleftmargin=4pt,
+  xrightmargin=4pt,
+  aboveskip=8pt,
+  belowskip=8pt
+}
+
+\setlist{itemsep=2pt, topsep=4pt}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{3em}   % deja cortar las líneas con nombres de carpeta largos
+\renewcommand{\arraystretch}{1.2}
+
+% Bloques fijos de cada paso
+\newcommand{\campo}[1]{\par\smallskip\textbf{\color{acento}#1}\quad}
+
+\title{\textbf{Próximos pasos}\\[4pt]
+  \large Corridas para la máquina de 32 GB}
+\author{Capstone ICS2122 --- Grupo 9}
+\date{10 de noviembre de 2026 (actualizado con interchanges)}
+
+\begin{document}
+\maketitle
+
+\section*{En una página}
+
+Optimizamos el itinerario semanal de una flota de carga de 19 aviones: qué vuelos hace cada avión, a qué hora, cuánta carga lleva y dónde la transborda. El objetivo es maximizar el margen (ingresos menos costos).
+
+\begin{itemize}
+  \item \textbf{Cambio importante (9 y 10 de noviembre):} el profesor confirmó que se permiten los \emph{interchanges}: un avión puede pasar a ser operado por otra filial a mitad de semana. Las filiales cobran muy distinto por hora de vuelo (PAC 3.300 USD/h, AND 4.450 USD/h), así que esto cambia mucho el margen.
+  \item \textbf{Mejor resultado actual: 7.406.840 USD}, validado, con interchanges y borde flexible. Está en \url{data/results/Interchange_continua_flexible}.
+  \item \textbf{Detén las corridas que tengas sin \texttt{-{}-interchange}} (Ctrl+C; la mejor solución ya quedó guardada). Eligen vuelos con los costos antiguos, así que su resultado queda muy por debajo.
+  \item El Paso 1 que ya corriste (\texttt{RamaB\_red\_dt1}, 6.407.941) \textbf{sí sirve}: el Paso 3 le agrega los interchanges.
+  \item \textbf{Tu tarea:} 3 corridas, una por noche. Todos los comandos están en \texttt{docs/comandos\_32gb.txt}. Cópialos desde ahí y no desde el PDF, porque el PDF corta las líneas largas.
+\end{itemize}
+
+\begin{table}[h]
+\centering
+\caption{Cómo llegamos al mejor resultado (margen validado, USD).}
+\begin{tabular}{lrr}
+\toprule
+Etapa & Margen & Aporte \\
+\midrule
+Heurística con grilla de 2 h & 6.310.378 & --- \\
+Heurística con grilla de 1 h y punto de partida & 6.336.259 & +25.881 \\
+MILP integrado en tiempo continuo, con NoRel & 6.435.839 & +99.580 \\
+Búsqueda por vecindarios: un avión a la vez & 6.451.322 & +15.483 \\
+Búsqueda por vecindarios: ventanas de 12 h & 6.466.083 & +14.761 \\
+Ventanas con desplazamiento (agregar o quitar vuelos) & 6.475.055 & +8.972 \\
+Interchanges sobre los mismos vuelos (borde base) & 7.273.495 & +798.440 \\
+Búsqueda con interchanges, 2,4 h (borde base) & 7.308.301 & +34.806 \\
+Borde flexible sobre esos vuelos & \textbf{7.406.840} & +98.539 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Conceptos que necesitas}
+
+\begin{description}[style=nextline, leftmargin=1.2em, itemsep=3pt]
+  \item[Margen validado] El único número que comparamos. Toma los vuelos de una solución, recalcula la carga con un modelo exacto (gap $10^{-6}$) y revisa todas las reglas con el validador. Las búsquedas solo aceptan soluciones que pasan el validador.
+  \item[Interchange] Un avión pasa a ser operado por otra filial en un aeropuerto donde ambas están habilitadas (\texttt{interchange\_airports.csv}). Cada vuelo usa los derechos de tráfico, el costo por hora y el handling de la filial que lo opera. Detalle en \texttt{docs/README\_interchanges.md}.
+  \item[Borde flexible] Como la semana se repite, el avión debe volver a su filial base. Usamos la lectura flexible: basta con que vuelva en tierra, en el aeropuerto donde parte y termina la semana, si allí están habilitadas ambas filiales. Es el valor por defecto; \texttt{-{}-borde base} exige en cambio que el primer y el último vuelo sean de la filial base.
+  \item[Red espacio-tiempo] La semana se divide en bloques de DT horas (aquí, 1 h). Cada vuelo es un arco entre dos pares (aeropuerto, bloque). Su relajación es ajustada, pero redondea hacia arriba la duración de cada vuelo, así que pierde minutos.
+  \item[MILP en tiempo continuo] Cada avión tiene posiciones $1, \dots, 32$ y cada posición lleva un vuelo con su horario exacto. No pierde minutos, pero su relajación es débil (gap de $\sim$30\,\%).
+  \item[Vecindario] Una parte de las decisiones que se deja libre mientras el resto queda fijo. Puede ser un avión, un par o un trío de aviones, un operador completo o una ventana de tiempo. Se resuelve el MILP exacto con la carga y los transbordos de \emph{toda} la red, y el cambio se acepta solo si sube el margen validado.
+  \item[Ventana de tiempo] Libera todos los vuelos que salen entre $t_0$ y $t_1$, en todos los aviones a la vez. Permite reorganizar varios aviones juntos.
+  \item[Desplazamiento] Permite que una ventana gane o pierda hasta $D$ vuelos: los vuelos posteriores mantienen tramo y horario, pero se corren de posición. Aprovecha los aviones que tienen 20--76 h libres en la semana.
+  \item[NoRel] Heurística de Gurobi que busca soluciones sin resolver la relajación. Sirve cuando la raíz es muy cara, como en nuestro modelo completo.
+\end{description}
+
+\section{Por qué hace falta tu computador}
+
+Cada método crece con el tamaño de lo que se deja libre. La tabla muestra lo que se estimó con \texttt{-{}-estimar}:
+
+\begin{table}[h]
+\centering
+\caption{Memoria aproximada de la red espacio-tiempo por vecindario (instancia completa).}
+\begin{tabular}{llrr}
+\toprule
+Vecindario & DT & Variables & RAM \\
+\midrule
+1 avión & 1 h & 1,9 M & 8 GB (justo) \\
+2 aviones & 1 h & 3,2 M & 16 GB \\
+4 aviones (operadores BRA y PAC) & 1 h & 5,2 M & 32 GB \\
+8 aviones (operador AND) & 1 h & 10,6 M & 64 GB \\
+Todos los aviones & 1 h & --- & no cabe \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+En el notebook, las ventanas de 24 h no terminaron la raíz en el tiempo dado, y una corrida de 12 h bloquea el computador. Con 32 GB y más núcleos, las corridas largas caben y no frenan el resto del trabajo.
+
+\section{El plan}
+
+\begin{table}[h]
+\centering
+\caption{Las corridas, en orden. Corre una a la vez: cada una usa todos los núcleos.}
+\begin{tabularx}{\textwidth}{clXl}
+\toprule
+Paso & Duración & Qué hace & Parte de \\
+\midrule
+0 & 5 min & Detener lo que corre y actualizar el código & --- \\
+1 & \textit{hecho} & Red espacio-tiempo, aviones de a uno y de a dos (6.407.941) & heurística \\
+2 & noche (12 h) & Tiempo continuo con interchanges, ventanas de 12 h & mejor actual \\
+3 & 10 min + noche & Rama B: interchanges sobre el Paso 1 y luego tiempo continuo & resultado del Paso 1 \\
+4 & noche (12 h) & Vecindarios grandes con interchanges: ventanas de 24 h, tríos, operadores & mejor resultado \\
+5 & 10 min & Revisar y subir los resultados & --- \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Los pasos 2 y 3 son independientes. El Paso 4 parte del mejor resultado que haya en ese momento.
+
+\textbf{El punto de partida decide a qué óptimo local se llega.} En la instancia reducida R4, la rama B (heurística $\to$ red espacio-tiempo $\to$ tiempo continuo) llegó a 868.027, y la rama A (la del mejor actual) a 839.809. Por eso el Paso 3 corre la rama B con interchanges.
+
+\section{Paso 0 --- Detener y actualizar}
+
+\begin{enumerate}
+  \item Si tienes una corrida en curso sin \texttt{-{}-interchange}, detenla con Ctrl+C. Su mejor solución ya está en la carpeta de \texttt{-{}-salida}.
+  \item Actualiza la rama (tus carpetas de resultados no se tocan):
+\begin{lstlisting}
+git pull
+\end{lstlisting}
+  \item Deja el computador enchufado. En Windows, el script evita la suspensión por sí solo. En Mac, antepone \texttt{caffeinate -i} a cada comando; en Linux, \texttt{systemd-inhibit}. En Mac o Linux, cambia \texttt{python} por \texttt{python3}.
+\end{enumerate}
+
+\campo{Cómo saber si salió bien:} existe la carpeta \texttt{data/results/Interchange\_continua\_flexible}.
+
+\section{Paso 2 --- Tiempo continuo con interchanges desde el mejor actual}
+
+\campo{Qué hace:} la misma búsqueda que dio los mejores resultados (ventanas de 12 h con desplazamiento, aviones y pares), ahora con \texttt{-{}-interchange}. Los modelos eligen los vuelos con el costo de la filial más barata con derechos. Cada candidato se evalúa asignando las filiales reales y la carga, y se acepta solo si sube el margen validado.
+
+\campo{Por qué:} en el notebook esta búsqueda subió +34.806 en 2,4 h (con borde base) y seguía encontrando mejoras cuando se detuvo.
+
+\begin{lstlisting}
+python -u busqueda_por_avion.py --modelo continuo --interchange --corrida data/results/Interchange_continua_flexible --vecindario ventana,avion,par --ventana-h 12 --ventana-paso 6 --desplazar 2 --desplazar-aviones 10 --desplazar-presupuesto 60 --tiempo 300 --norel 60 --saltar-sin-cambios --umbral-aceptar 100 --mejora-minima 2000 --orden uso --memoria 24 --vueltas 20 --horas 12 --salida data/results/Interchange_ventanas 2>&1 | tee data/results/Interchange_ventanas.log
+\end{lstlisting}
+
+\campo{Qué esperar:} la primera línea incluye \texttt{interchanges, borde flexible} y \texttt{margen validado 7,406,840 USD}. Cada ventana toma de 30 s a 8 min, porque evaluar un candidato resuelve la carga hasta 3 veces. Una pasada por las 28 ventanas toma $\sim$1,5--2 h.
+
+\campo{Cómo saber si salió bien:} el margen final supera 7.406.840.
+
+\section{Paso 3 --- Rama B con interchanges}
+
+\campo{Qué hace:} primero asigna las filiales a los vuelos de tu Paso 1 (programación dinámica exacta, unos minutos). Después pule esos vuelos en tiempo continuo con interchanges.
+
+\campo{Por qué:} el Paso 1 se hizo con los costos antiguos, pero sus vuelos son otro punto de partida. En R4, la rama B ganó.
+
+\begin{lstlisting}
+python -u reasignar_operadores.py --corrida data/results/RamaB_red_dt1 --salida data/results/RamaB_interchange 2>&1 | tee data/results/RamaB_interchange.log
+python -u busqueda_por_avion.py --modelo continuo --interchange --corrida data/results/RamaB_interchange --vecindario ventana,avion,par --ventana-h 12 --ventana-paso 6 --desplazar 2 --desplazar-aviones 10 --desplazar-presupuesto 60 --tiempo 300 --norel 60 --saltar-sin-cambios --umbral-aceptar 100 --mejora-minima 2000 --orden uso --memoria 24 --vueltas 20 --horas 12 --salida data/results/RamaB_interchange_continua 2>&1 | tee data/results/RamaB_interchange_continua.log
+\end{lstlisting}
+
+\campo{Qué esperar:} el primer comando termina con \texttt{Margen validado: 6,407,941 -> X USD}. El segundo se comporta como el Paso 2.
+
+\campo{Cómo saber si salió bien:} si el margen final supera el del Paso 2, la rama B también gana con interchanges.
+
+\section{Paso 4 --- Vecindarios grandes con interchanges y MILP exacto}
+
+\campo{Qué hace:} parte del mejor resultado de los pasos 2 y 3 y prueba vecindarios más grandes que los que caben en el notebook: ventanas de 24 h, tríos de aviones y operadores completos.
+
+\campo{Por qué:} cuando las ventanas de 12 h dejan de mejorar, la solución es un óptimo local para ellas. Para salir de ahí hacen falta vecindarios más grandes, y esos necesitan memoria.
+
+\campo{Qué cambia con \texttt{-{}-exacto}:} la filial de cada vuelo es una variable del modelo, con todas las reglas del validador (\texttt{docs/README\_milp\_exacto.md}). Así, el objetivo del modelo es exactamente el margen validado: no propone candidatos que solo se ven buenos por una aproximación. Si Gurobi cierra el gap en un vecindario, queda demostrado que ese vecindario no puede mejorar. En la instancia completa, el vecindario de un avión se cerró en 26 s.
+
+\begin{lstlisting}
+python -u busqueda_por_avion.py --modelo continuo --interchange --exacto --corrida data/results/Interchange_ventanas --vecindario ventana,trio,operador --ventana-h 24 --ventana-paso 12 --desplazar 2 --desplazar-aviones 10 --desplazar-presupuesto 60 --tiempo 900 --norel 120 --saltar-sin-cambios --umbral-aceptar 100 --mejora-minima 2000 --orden uso --memoria 24 --vueltas 20 --horas 12 --salida data/results/Interchange_grandes 2>&1 | tee data/results/Interchange_grandes.log
+\end{lstlisting}
+
+\campo{Antes de correrlo:} si el Paso 3 terminó con más margen que el Paso 2, cambia \texttt{Interchange\_ventanas} por \texttt{RamaB\_interchange\_continua} en \texttt{-{}-corrida}.
+
+\campo{Qué esperar:} la primera línea incluye \texttt{interchanges (filiales exactas)}. Hasta 15 min por vecindario. En \texttt{progreso.csv}, la columna \texttt{estado} dice \texttt{Optimo} en los vecindarios que se cerraron. Es posible que no mejore; el resultado igual sirve, porque muestra que el óptimo local resiste vecindarios grandes.
+
+\section{Paso 5 --- Revisar y subir}
+
+\begin{enumerate}
+  \item Revisa la última parte de cada \texttt{.log}: termina con \texttt{Margen validado: A -> B USD}, donde A es el margen de partida y B el final. No imprime «Validador: OK», porque cada solución aceptada ya pasó el validador.
+  \item Para confirmarlo, abre \texttt{indicadores\_kpi.json} en la carpeta de salida: debe decir \texttt{"validador\_ok": true}.
+  \item En la carpeta de salida, \texttt{progreso.csv} tiene una fila por vecindario. La columna \texttt{aceptado} marca las mejoras, y \texttt{mejor\_margen} muestra cómo fue subiendo el margen.
+  \item Sube los resultados a la misma rama, nunca a \texttt{main}:
+\begin{lstlisting}
+git add data/results/RamaB_* data/results/Interchange_ventanas* data/results/Interchange_grandes*
+git commit -m "resultados maquina 32 GB con interchanges"
+git pull
+git push
+\end{lstlisting}
+  \item Avisa al grupo el margen final de cada paso.
+\end{enumerate}
+
+\section{Las opciones de los comandos}
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+Opción & Qué controla \\
+\midrule
+\texttt{-{}-corrida} & Carpeta de la solución de partida. \\
+\texttt{-{}-salida} & Carpeta donde se guarda la mejor solución; se actualiza con cada mejora. \\
+\texttt{-{}-modelo continuo} & Usa el MILP en tiempo continuo; sin esta opción, la red espacio-tiempo. \\
+\texttt{-{}-dt} & Horas por bloque de la red espacio-tiempo. \\
+\texttt{-{}-vecindario} & Vecindarios a alternar: \texttt{avion}, \texttt{par}, \texttt{trio}, \texttt{operador}, \texttt{ventana}. \\
+\texttt{-{}-tiempo}, \texttt{-{}-norel} & Segundos de Gurobi por vecindario, y cuántos de ellos se dedican a NoRel. \\
+\texttt{-{}-memoria} & GB máximos para Gurobi; con 32 GB, 24 deja espacio al sistema. \\
+\texttt{-{}-hilos} & Núcleos de Gurobi (0 = todos). \\
+\texttt{-{}-horas}, \texttt{-{}-vueltas} & Detienen la búsqueda tras esas horas o vueltas completas. \\
+\texttt{-{}-mejora-minima} & Una mejora menor que esto (USD) no hace volver al primer vecindario. \\
+\texttt{-{}-umbral-aceptar} & Mejora mínima (USD) para aceptar un cambio; evita cambios casi equivalentes. \\
+\texttt{-{}-saltar-sin-cambios} & Salta un vecindario que ya falló, mientras su región siga igual. \\
+\texttt{-{}-ventana-h}, \texttt{-{}-ventana-paso} & Ancho de la ventana y cuánto avanza cada vez (h). \\
+\texttt{-{}-desplazar} & Vuelos que cada avión puede ganar o perder dentro de la ventana. \\
+\texttt{-{}-desplazar-aviones} & Cuántos aviones pueden desplazarse (los con más horas libres). \\
+\texttt{-{}-desplazar-presupuesto} & Tope total de vuelos que se corren; sin él, el modelo explota. \\
+\texttt{-{}-orden uso}, \texttt{-{}-max-pares} & Recorre primero los aviones más usados; limita cuántos pares se prueban. \\
+\texttt{-{}-interchange} & Permite que otra filial opere cada vuelo; sin esta opción, cada avión vuela siempre con su filial base. \\
+\texttt{-{}-borde} & Borde de la semana con interchanges: \texttt{flexible} (por defecto) o \texttt{base}. \\
+\texttt{-{}-exacto} & MILP exacto en cada vecindario: la filial de cada vuelo es una variable; implica \texttt{-{}-interchange}. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Si algo falla}
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+Síntoma & Qué hacer \\
+\midrule
+\textit{Model too large for size-limited license} & Falta la licencia académica: repite el Paso 0.1. \\
+\textit{Out of memory} o el PC se congela & Cambia \texttt{-{}-memoria 24} por \texttt{-{}-memoria 16}. Si sigue, en el Paso 4 quita \texttt{,trio}. \\
+Se cortó (luz, reinicio, Ctrl+C) & La mejor solución ya está guardada en \texttt{-{}-salida}. Repite el comando con \texttt{-{}-corrida} igual a esa carpeta. \\
+La primera línea no dice \textit{interchanges} ni \textit{borde flexible} & Falta \texttt{-{}-interchange} en el comando, o falta el \texttt{git pull}. En el Paso 4 debe decir además \textit{(filiales exactas)}. \\
+Una noche sin mejoras & Es un resultado válido: súbelo igual y pasa al paso siguiente. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Qué no vale la pena correr}
+
+\begin{itemize}
+  \item \textbf{Ramificar el modelo completo hasta el óptimo:} su relajación es débil (gap de 42--47\,\% en R4), y más memoria no lo arregla.
+  \item \textbf{Benders:} es correcto, pero no converge en la práctica.
+  \item \textbf{Una segunda pasada del MILP integrado después de la búsqueda continua:} empeora el margen con transbordos.
+  \item \textbf{Grillas de 30 min:} aportaron $\sim$0,1\,\%.
+  \item \textbf{Cualquier corrida sin \texttt{-{}-interchange}:} elige vuelos con los costos antiguos.
+  \item \textbf{El MILP integrado de \texttt{warm\_start\_milp.py}:} no tiene transbordos dentro del modelo ni está adaptado a los interchanges.
+  \item \textbf{El modelo completo exacto} (\texttt{milp\_continuo\_transbordos.py -{}-exacto} con todos los aviones libres): tendría 15 a 108 millones de binarias de transbordo y no cabe en 32 GB. El modelo exacto se usa dentro de la búsqueda por vecindarios (Paso 4). Detalle en \texttt{docs/README\_milp\_exacto.md}.
+\end{itemize}
+
+\section{Respaldo en la literatura}
+
+Cada método que usamos tiene una base estándar en la literatura:
+
+\begin{itemize}
+  \item \textbf{Modelo integrado} (rama A, de donde sale el mejor resultado). En aerolíneas de carga, la selección de vuelos, las rotaciones y el ruteo de la carga dependen entre sí, y planificarlos por etapas pierde margen. Derigs et al.\ proponen modelos que los deciden juntos \cite{derigs2009, derigs2013}.
+  \item \textbf{Red espacio-tiempo} (Paso 1). Es el modelo clásico de asignación de flota, como flujo multiproducto en una red expandida en el tiempo \cite{hane1995}.
+  \item \textbf{Tiempo continuo después de la grilla} (pasos 2--4). Discretizar el tiempo puede excluir las mejores soluciones; Boland et al.\ muestran que el óptimo en tiempo continuo se alcanza refinando la discretización solo donde hace falta \cite{boland2017}. Eso explica por qué pulir en tiempo continuo la solución de la grilla sube el margen.
+  \item \textbf{Búsqueda por vecindarios exactos} (todos los pasos). Liberar una parte de la solución, fijar el resto y reoptimizarla es una búsqueda en vecindarios grandes, LNS \cite{shaw1998, pisinger2010}. Cuando cada vecindario se resuelve con un MILP sobre un subconjunto de binarias, es un esquema de tipo \emph{fix-and-optimize} \cite{helber2010}, emparentado con los vecindarios definidos con un MILP, como RINS \cite{danna2005}.
+  \item \textbf{Alternar vecindarios} (avión, par, trío, ventana). Es la idea de la búsqueda de vecindad variable, VNS \cite{mladenovic1997}.
+  \item \textbf{NoRel con punto de partida.} Gurobi documenta esta heurística como útil cuando la relajación de la raíz es muy cara \cite{gurobi}.
+\end{itemize}
+
+\textbf{Nuestra evidencia propia:} en R4, la búsqueda por vecindarios ganó al modelo completo (+8,6\,\% contra +5,3\,\%). Eso respalda usar LNS en un modelo cuya relajación es débil.
+
+\begin{thebibliography}{9}
+\small
+
+\bibitem{boland2017} N.~Boland, M.~Hewitt, L.~Marshall y M.~Savelsbergh (2017). The continuous-time service network design problem. \emph{Operations Research}, 65(5), 1303--1321. \href{https://doi.org/10.1287/opre.2017.1624}{doi:10.1287/opre.2017.1624}
+
+\bibitem{danna2005} E.~Danna, E.~Rothberg y C.~Le Pape (2005). Exploring relaxation induced neighborhoods to improve MIP solutions. \emph{Mathematical Programming}, 102(1), 71--90. \href{https://doi.org/10.1007/s10107-004-0518-7}{doi:10.1007/s10107-004-0518-7}
+
+\bibitem{derigs2013} U.~Derigs y S.~Friederichs (2013). Air cargo scheduling: integrated models and solution procedures. \emph{OR Spectrum}, 35(2), 325--362. \href{https://doi.org/10.1007/s00291-012-0299-y}{doi:10.1007/s00291-012-0299-y}
+
+\bibitem{derigs2009} U.~Derigs, S.~Friederichs y S.~Schäfer (2009). A new approach for air cargo network planning. \emph{Transportation Science}, 43(3), 370--380. \href{https://doi.org/10.1287/trsc.1090.0282}{doi:10.1287/trsc.1090.0282}
+
+\bibitem{gurobi} Gurobi Optimization (2026). \emph{Gurobi Optimizer Reference Manual}, parámetro NoRelHeurTime. \url{https://docs.gurobi.com/projects/optimizer/en/current/reference/parameters.html}
+
+\bibitem{hane1995} C.~A.~Hane, C.~Barnhart, E.~L.~Johnson, R.~E.~Marsten, G.~L.~Nemhauser y G.~Sigismondi (1995). The fleet assignment problem: solving a large-scale integer program. \emph{Mathematical Programming}, 70, 211--232. \href{https://doi.org/10.1007/BF01585938}{doi:10.1007/BF01585938}
+
+\bibitem{helber2010} S.~Helber y F.~Sahling (2010). A fix-and-optimize approach for the multi-level capacitated lot sizing problem. \emph{International Journal of Production Economics}, 123(2), 247--256. \url{https://econpapers.repec.org/RePEc:eee:proeco:v:123:y:2010:i:2:p:247-256}
+
+\bibitem{mladenovic1997} N.~Mladenović y P.~Hansen (1997). Variable neighborhood search. \emph{Computers \& Operations Research}, 24(11), 1097--1100. \href{https://doi.org/10.1016/S0305-0548(97)00031-2}{doi:10.1016/S0305-0548(97)00031-2}
+
+\bibitem{pisinger2010} D.~Pisinger y S.~Ropke (2010). Large neighborhood search. En M.~Gendreau y J.-Y.~Potvin (eds.), \emph{Handbook of Metaheuristics}, 2.ª ed., 399--419. Springer. \href{https://doi.org/10.1007/978-1-4419-1665-5_13}{doi:10.1007/978-1-4419-1665-5\_13}
+
+\bibitem{shaw1998} P.~Shaw (1998). Using constraint programming and local search methods to solve vehicle routing problems. En \emph{Principles and Practice of Constraint Programming (CP98)}, LNCS 1520, 417--431. Springer. \href{https://doi.org/10.1007/3-540-49481-2_30}{doi:10.1007/3-540-49481-2\_30}
+
+\end{thebibliography}
+
+\end{document}
